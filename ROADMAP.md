@@ -19,7 +19,7 @@ Ce que FabWeave apporte par rapport à FullControl (site et bibliothèque Python
 
 La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md) (chaque fonction y a son identifiant et son jalon). Les points d'arrêt **⏸** sont les moments où le travail s'interrompt pour une validation par l'utilisateur.
 
-**Avancement : 4 livrés sur 22** (18 %)
+**Avancement : 4 livrés sur 23** (17 %)
 
 ## Restant à faire
 
@@ -59,6 +59,8 @@ La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md)
    Espace pour jouer et prototyper de nouvelles formes sur le format .weave, avec éditeur de code intégré.
 18. **[R-019 Afficher la figure de FabWeave dans l’application](roadmap/items/R-019-afficher-la-figure-de-fabweave-dans-l.md)** · Idée
    Étudier l’usage du vase ondulé sous une buse dans un état vide, au premier lancement ou dans À propos, puis choisir l’emplacement avec l’utilisateur.
+19. **[R-026 Demander où enregistrer le gcode produit](roadmap/items/R-026-demander-ou-enregistrer-le-gcode-produit.md)** · Idée · jalon v1.0
+   Demander où enregistrer le gcode produit
 
 ## Actions à faire
 
