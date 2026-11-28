@@ -154,3 +154,18 @@ test('la CSP bloque une connexion vers l’extérieur', async ({ page }) => {
   expect(blocked).toBe(true);
   csp.length = 0; // la violation attendue de ce test
 });
+
+test('À propos montre la figure dans les deux thèmes', async ({ page }) => {
+  await ready(page);
+  for (const theme of ['Thème sombre', 'Thème clair']) {
+    await page.getByRole('radio', { name: theme }).click();
+    await page.getByRole('button', { name: 'Fichier' }).click();
+    await page.getByRole('button', { name: 'À propos de FabWeave' }).click();
+    const figure = page.locator('[data-hairline="ripple-vase"] svg');
+    await expect(figure).toBeVisible();
+    expect(await figure.locator('path, polygon, polyline, circle').count()).toBeGreaterThan(10);
+    await expect(page.getByText('GPL-3.0-or-later')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(figure).toHaveCount(0);
+  }
+});

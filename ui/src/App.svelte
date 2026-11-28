@@ -24,6 +24,7 @@
   import ProfileMenu from './components/ProfileMenu.svelte';
   import ProfileEditor from './components/ProfileEditor.svelte';
   import ImportDialog from './components/ImportDialog.svelte';
+  import AboutDialog from './components/AboutDialog.svelte';
   import { store, type ExportFormat, type ProfileEntry } from './lib/store.svelte';
   import { baseName, desktop } from './lib/desktop';
   import { persist } from './lib/storage.svelte';
@@ -38,6 +39,7 @@
   import type { AnyProfile, ImportedItem, ProfileKind } from './lib/types';
 
   let viewport = $state<ReturnType<typeof Viewport>>();
+  let about = $state(false);
 
   const report = $derived(store.frame?.report ?? null);
   const stats = $derived(report?.stats ?? null);
@@ -341,6 +343,7 @@
     onunwatch={() => void store.setFolder(null)}
     onexportlib={exportLibrary}
     onimportlib={() => fileInput?.click()}
+    onabout={() => (about = true)}
   />
   {#if store.status === 'failed'}
     <div class="banner" role="alert">
@@ -517,6 +520,10 @@
   <ImportDialog file={importing.file} items={importing.items} onclose={() => (importing = null)} />
 {/if}
 
+{#if about}
+  <AboutDialog version={store.version} onclose={() => (about = false)} />
+{/if}
+
 {#if ui.help}
   <Dialog title={t('help.title')} onclose={() => (ui.help = false)}>
     <ol class="steps">
@@ -544,6 +551,7 @@
       <dt><kbd>🖱</kbd></dt>
       <dd>{t('help.keys.orbit')}</dd>
     </dl>
+    <p class="about-link"><button class="btn" type="button" onclick={() => { ui.help = false; about = true; }}>{t('about.open')}</button></p>
   </Dialog>
 {/if}
 

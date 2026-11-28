@@ -49,7 +49,7 @@ La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md)
    À chaque export, le G-code demande où l'enregistrer (dialogue natif au bureau, sélecteur du navigateur quand il existe), dans le dernier dossier utilisé.
 13. **[R-010 Audit technique, lot 3](roadmap/items/R-010-audit-technique-lot-3.md)** · À tester
    Moteur relançable après une panne, aperçu et export liés à la même révision, tests de l'interface (Playwright) dans la CI, CSP.
-14. **[R-019 Afficher la figure de FabWeave dans l’application](roadmap/items/R-019-afficher-la-figure-de-fabweave-dans-l.md)** · Spécifiée
+14. **[R-019 Afficher la figure de FabWeave dans l’application](roadmap/items/R-019-afficher-la-figure-de-fabweave-dans-l.md)** · À tester
    Fenêtre À propos (version, licence, crédits) avec la figure animée du vase ondulé sous une buse.
 15. **[R-014 Serveur MCP (DESK-06)](roadmap/items/R-014-serveur-mcp-desk-06.md)** · Spécifiée
    Commande fabweave mcp : un agent IA liste, vérifie, prévisualise (PNG) et exporte des modèles par MCP (stdio).
@@ -88,6 +88,7 @@ La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md)
 - [ ] [A-029](roadmap/actions/A-029-deposer-deux-modeles-aux-noms-voisins.md) Déposer deux modèles aux noms voisins (tester, R-009)
 - [ ] [A-030](roadmap/actions/A-030-exporter-un-g-code-sur-la-carte-sd-depuis-l.md) Exporter un G-code sur la carte SD depuis l'application macOS (tester, R-026)
 - [ ] [A-031](roadmap/actions/A-031-reconstruire-l-application-macos-et-verifier-qu.md) Reconstruire l'application macOS et vérifier qu'elle marche toujours avec la CSP (tester, R-010)
+- [ ] [A-032](roadmap/actions/A-032-ouvrir-a-propos-et-juger-la-figure.md) Ouvrir À propos et juger la figure (tester, R-019)
 
 ## Livré
 

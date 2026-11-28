@@ -4,7 +4,7 @@
   // l'unique action principale de l'application : Exporter le G-code — un
   // bouton, ou un menu d'une ligne par format quand l'imprimante en propose
   // plusieurs (Bambu Lab).
-  import { ChevronDown, CircleHelp, Clock, Download, FileArchive, FileCode, FilePlus, FileText, Folder, FolderOpen, FolderX, Monitor, Moon, Save, Sun } from '@lucide/svelte';
+  import { ChevronDown, CircleHelp, Clock, Info, Download, FileArchive, FileCode, FilePlus, FileText, Folder, FolderOpen, FolderX, Monitor, Moon, Save, Sun } from '@lucide/svelte';
   import { baseName } from '../lib/desktop';
   import type { Recent } from '../lib/store.svelte';
   import Popover from './Popover.svelte';
@@ -33,6 +33,7 @@
     onunwatch,
     onexportlib,
     onimportlib,
+    onabout,
   }: {
     onexport: (format: Format['id']) => void;
     canExport?: boolean;
@@ -54,6 +55,7 @@
     /** Bibliothèque du poste : exporter, importer. */
     onexportlib: () => void;
     onimportlib: () => void;
+    onabout: () => void;
   } = $props();
 
   // Texte en cours de saisie : l'encart suit sa longueur (voir `.sizer`).
@@ -108,6 +110,8 @@
         <div class="divider"></div>
         <button class="row" type="button" use:tip={t('library.exportHint')} onclick={then(close, onexportlib)}><Download size={14} /><span class="rname">{t('library.export')}</span></button>
         <button class="row" type="button" onclick={then(close, onimportlib)}><FolderOpen size={14} /><span class="rname">{t('library.import')}</span></button>
+        <div class="divider"></div>
+        <button class="row" type="button" onclick={then(close, onabout)}><Info size={14} /><span class="rname">{t('about.open')}</span></button>
         <p class="foot">{t('file.dropNote')}</p>
       {/snippet}
     </Popover>

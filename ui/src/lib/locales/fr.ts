@@ -70,6 +70,16 @@ const fr = {
     on: 'Oui',
     off: 'Non',
   },
+  about: {
+    open: 'À propos de FabWeave',
+    title: 'À propos de {app}',
+    figure: 'Un vase ondulé sous une buse : passez le pointeur pour régler le relief.',
+    version: 'Moteur',
+    license: 'Licence',
+    credits: 'Modèles repris de FullControl (Andrew Gleadall, GPL-3.0), cités dans chaque fichier. Construit avec Rust, Rhai, i_overlay, Svelte, three.js et Tauri ; figure au trait Hairline (MIT).',
+    repo: 'Dépôt',
+    guide: 'Guide',
+  },
   engine: {
     failed: 'Le moteur de calcul s’est arrêté : les demandes en cours sont annulées, rien n’a été exporté.',
     restart: 'Relancer le moteur',

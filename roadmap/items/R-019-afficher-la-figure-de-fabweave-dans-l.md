@@ -2,7 +2,7 @@
 id: R-019
 titre: "Afficher la figure de FabWeave dans l’application"
 resume: "Fenêtre À propos (version, licence, crédits) avec la figure animée du vase ondulé sous une buse."
-statut: specifiee
+statut: a-tester
 cree: 2026-11-12
 maj: 2026-11-28
 livree:

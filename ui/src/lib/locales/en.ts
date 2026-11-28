@@ -72,6 +72,16 @@ const en: Shape<typeof fr> = {
     on: 'Yes',
     off: 'No',
   },
+  about: {
+    open: 'About FabWeave',
+    title: 'About {app}',
+    figure: 'A rippled vase under a nozzle: move the pointer to set the relief.',
+    version: 'Engine',
+    license: 'Licence',
+    credits: 'Models ported from FullControl (Andrew Gleadall, GPL-3.0), credited in each file. Built with Rust, Rhai, i_overlay, Svelte, three.js and Tauri; Hairline line figure (MIT).',
+    repo: 'Repository',
+    guide: 'Guide',
+  },
   engine: {
     failed: 'The computing engine stopped: pending requests were cancelled, nothing was exported.',
     restart: 'Restart the engine',

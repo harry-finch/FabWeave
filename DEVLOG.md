@@ -703,3 +703,8 @@ Accès navigateur indisponible ; contrôle natif de Vivaldi refusé par l’outi
 **Tests de l'interface.** Playwright (Chromium sans fenêtre), `npm run test:ui`, dans la CI : export d'un G-code avec son projet, paramètre modifié, export après changement d'imprimante, projet enregistré puis rouvert, bibliothèque exportée puis réimportée, stockage plein signalé, panne du moteur et relance, connexion extérieure bloquée ; aucune violation de CSP tolérée. 8 réussis en 30 s.
 
 **Non vérifié.** La CSP dans l'application de bureau (IPC de Tauri) : application non lancée par l'agent ; à vérifier à la première reconstruction (A-031).
+
+
+## 2026-11-28 — R-019 : À propos et figure
+
+Noyau Hairline et figure `ripple-vase` repris tels quels de la page autonome dans `ui/src/lib/figure/` (modules, déclarations de types minimales), composant `Figure.svelte` (scène 400 × 320, plaque et trait vif tirés des jetons `--hairline-*`, ajoutés à `app.css` comme dans le kit), fenêtre `AboutDialog` ouverte depuis le menu Fichier et l'aide. Test Playwright dans les deux thèmes ; **captures regardées** (Playwright, 1 440 × 900) : figure lisible dans les deux thèmes, pointeur qui lève le relief. Premier contrôle visuel de la figure, qui avance A-011 sans la clore (parcours et 240 px restent à juger par l'utilisateur).
