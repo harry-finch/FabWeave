@@ -4,11 +4,10 @@
   import Dialog from './Dialog.svelte';
   import Figure from './Figure.svelte';
   import { rippleVase } from '../lib/figure/ripple-vase.js';
-  import { t } from '../lib/i18n.svelte';
-  import { APP_NAME } from '../lib/app';
+  import { i18n, t } from '../lib/i18n.svelte';
+  import { APP_NAME, REPO } from '../lib/app';
 
   let { version, onclose }: { version: string; onclose: () => void } = $props();
-  const REPO = 'https://github.com/harry-finch/FabWeave';
 </script>
 
 <Dialog title={t('about.title', { app: APP_NAME })} width={460} {onclose}>
@@ -24,7 +23,7 @@
   <p class="links">
     <a href={REPO} target="_blank" rel="noreferrer">{t('about.repo')}</a>
     ·
-    <a href={`${REPO}/tree/main/docs/guide`} target="_blank" rel="noreferrer">{t('about.guide')}</a>
+    <a href={`${REPO}/tree/main/docs/guide/${i18n.locale}`} target="_blank" rel="noreferrer">{t('about.guide')}</a>
   </p>
 </Dialog>
 

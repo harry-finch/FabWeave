@@ -739,3 +739,16 @@ Noyau Hairline et figure `ripple-vase` repris tels quels de la page autonome dan
 **Brouillon.** Le store tient un brouillon (`atelier/brouillon`, mémorisé sur le poste, rubrique « Atelier » du catalogue) ; le modèle affiché se relit quand son texte change (comparaison du texte, plus seulement de l'identifiant). « Enregistrer » l'ajoute à Mes modèles, l'icône de téléchargement exporte le `.weave`.
 
 **Vérification.** `npm run test:nodes` (5 tests, dans la CI) : code d'un graphe accepté par `fabweave check`, graphe « courbe → révolution → effet → impression » aux mêmes mesures que le modèle écrit à la main, graphe rouvert identique, boucle et modulation, erreurs de portée et d'entrée. Playwright, 4 scénarios : vase de départ calculé et enregistré, nœud ajouté et relié écrit dans le code, erreur soulignée et graphe détaché, complétion ; captures regardées (nœuds cadrés, code lisible). **Non vérifié** : impression d'une forme composée en nœuds, ergonomie sur un vrai poste (A-036, A-037).
+
+**Correctif CI (même jour).** Node 22 de la CI refuse un dossier comme argument de `node --test` : `npm run test:nodes` passe le motif `tests/*.test.ts`.
+
+
+## 2026-11-28 — R-011 : préparation de la v1.0
+
+**Guide d'utilisation** `docs/guide/` : onze pages en français et en anglais, mêmes noms de fichiers et mêmes sections (installer, prise en main, catalogue et paramètres, imprimantes et filaments, préparation, projets et bibliothèque, export, messages, habiller un volume, atelier, écrire un modèle), libellés relus contre `fr.ts` et `en.ts`. Lien « Guide d'utilisation » dans l'aide, et « Guide » d'À propos, vers la langue de l'interface. Dans l'application de bureau, les liens `https://` ne s'ouvraient pas (la fenêtre les ignore) : commande `open_link` (https seulement, sans espace ni guillemet) qui les confie au navigateur du système.
+
+**Fiches de validation** `docs/validation/` : 39 fiches (33 modèles, 6 motifs) au même gabarit, toutes « à imprimer », tableau récapitulatif.
+
+**Publication** `.github/workflows/release.yml` (remplace `windows.yml` et `linux.yml`) : un tag `v*` vérifie que le numéro est le même partout (workspace, bureau, Tauri, interface), crée la version en brouillon, construit DMG (macOS 14), NSIS (Windows) et AppImage + .deb (Ubuntu 22.04), puis la publie seulement si les cinq paquets sont là ; pré-publication si le numéro a un tiret. Notes de version bilingues avec la marche à suivre des installeurs non signés (`.github/release-notes.md`).
+
+**Vérification.** `npm run test:nodes` : 9 tests (dont 4 pour la documentation : pages et sections FR = EN, liens internes, exemple de « Écrire un modèle » accepté par `fabweave check`, une fiche par modèle au même gabarit et listée). `cargo check` du crate bureau. **Non vérifié** : le workflow de publication (jamais lancé : il attend le tag de pré-publication `v1.0.0-rc.1`), `open_link` sur les trois systèmes.

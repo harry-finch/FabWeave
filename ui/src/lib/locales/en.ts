@@ -735,6 +735,7 @@ const en: Shape<typeof fr> = {
   help: {
     title: 'Help',
     shortcuts: 'Shortcuts',
+    guide: 'User guide',
     steps: {
       one: 'Pick a model from the catalogue.',
       two: 'Adjust its parameters: the path is recomputed at once.',

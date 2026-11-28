@@ -13,7 +13,7 @@
     "bench": "node scripts/bench-wasm.mjs",
     "desktop": "cd ../crates/fabweave-desktop && npm exec --yes --package=@tauri-apps/cli@2.12.3 -- tauri build",
     "test:ui": "playwright test",
-    "test:nodes": "node --test tests/"
+    "test:nodes": "node --test 'tests/*.test.ts'"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

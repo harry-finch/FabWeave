@@ -8,7 +8,9 @@
 //! - lecture d'un fichier (ou de sa fin, pour un gros G-code) et écriture
 //!   atomique d'un projet, pour ⌘S au même endroit et les fichiers récents ;
 //! - dossier de modèles surveillé : ses `.weave` (sous-dossiers compris) sont
-//!   envoyés à l'interface au choix du dossier, puis à chaque modification.
+//!   envoyés à l'interface au choix du dossier, puis à chaque modification ;
+//! - liens `https://` (guide, dépôt, source d'un modèle) ouverts dans le
+//!   navigateur du système, que la fenêtre n'ouvre pas d'elle-même.
 
 // Pas de console sous Windows pour l'application distribuée.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -141,6 +143,26 @@ fn read_file(path: String, tail: Option<u64>) -> Result<Response, String> {
 
 /// Écrit un projet : fichier temporaire à côté, puis renommage, pour ne
 /// jamais laisser un projet à moitié écrit.
+/// Ouvre une adresse `https://` dans le navigateur du système. Rien d'autre :
+/// ni fichier, ni autre protocole, ni caractère qui sortirait de l'argument.
+#[tauri::command]
+fn open_link(url: String) -> Result<(), String> {
+    if !url.starts_with("https://") || url.chars().any(|c| c.is_whitespace() || c.is_control() || c == '"') {
+        return Err("adresse refusée".into());
+    }
+    #[cfg(target_os = "macos")]
+    let mut cmd = std::process::Command::new("open");
+    #[cfg(target_os = "windows")]
+    let mut cmd = {
+        let mut c = std::process::Command::new("rundll32");
+        c.arg("url.dll,FileProtocolHandler");
+        c
+    };
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let mut cmd = std::process::Command::new("xdg-open");
+    cmd.arg(&url).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn write_file(path: String, text: String) -> Result<(), String> {
     write_atomic(Path::new(&path), text.as_bytes())
@@ -267,7 +289,8 @@ fn main() {
             read_file,
             write_file,
             write_bytes,
-            watch_folder
+            watch_folder,
+            open_link
         ])
         .setup(|app| {
             let downloads = app.path().download_dir().ok();

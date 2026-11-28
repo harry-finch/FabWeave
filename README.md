@@ -44,11 +44,11 @@ La préparation de l'impression se choisit aussi en ligne de commande (buse, pla
 cargo run --release -p fabweave-cli -- export models/mecanique/hex_adapter.weave -o hex.gcode --nozzle 0.6 --high-flow --brim 5 --copies 2x1 --rotate 30
 ```
 
-Application macOS : le DMG de la bêta est dans les [versions publiées](https://github.com/harry-finch/FabWeave/releases) (Apple Silicon seulement). Elle n'est pas notarisée : au premier lancement, macOS refuse de l'ouvrir ; aller dans Réglages Système › Confidentialité et sécurité, puis « Ouvrir quand même ». Si macOS la dit « endommagée », lancer `xattr -dr com.apple.quarantine /Applications/FabWeave.app` dans le Terminal.
+**Installer l'application** : les installeurs macOS (Apple Silicon), Windows et Linux sont publiés ensemble dans les [versions publiées](https://github.com/harry-finch/FabWeave/releases), à chaque tag `v*` (workflow `.github/workflows/release.yml`). Ils ne sont pas signés : la marche à suivre pour les ouvrir est dans le [guide d'installation](docs/guide/fr/install.md).
 
-Application Windows : l'installeur (`.exe`, installation sans droits administrateur) se construit sur GitHub, onglet Actions › « Application Windows » (`.github/workflows/windows.yml`), et s'ajoute à la version publiée. Il n'est pas signé : SmartScreen affiche « Windows a protégé votre ordinateur » ; choisir « Informations complémentaires » puis « Exécuter quand même ». Non encore essayé sur un poste Windows.
+**Guide d'utilisation** : [français](docs/guide/fr/README.md) · [English](docs/guide/en/README.md). **Fiches de validation** des modèles imprimés : [docs/validation](docs/validation/README.md).
 
-Pour construire celle de macOS :
+Pour construire l'application macOS sur son poste :
 
 ```bash
 cd ui && npm run desktop
@@ -64,7 +64,11 @@ Faire écrire un modèle par une IA : donner [docs/PROMPT_MODELE_IA.md](docs/PRO
 cargo test --workspace
 cargo clippy --workspace --all-targets
 cd ui && npm run check
+cd ui && npm run test:ui     # Playwright
+cd ui && npm run test:nodes  # éditeur de nœuds, guide, fiches (après cargo build -p fabweave-cli)
 ```
+
+Publier une version : aligner le numéro (`Cargo.toml`, `crates/fabweave-desktop/Cargo.toml` et `tauri.conf.json`, `ui/package.json`), puis pousser le tag `v<numéro>` ; le workflow « Publication » vérifie le numéro, construit les cinq paquets et publie la version (pré-publication si le numéro a un tiret).
 
 Mesures de performance : `cargo run --release -p fabweave-core --example bench` (natif) et `cd ui && npm run bench` (WebAssembly). Écrire un modèle : [docs/WEAVE_FORMAT.md](docs/WEAVE_FORMAT.md).
 
@@ -79,7 +83,7 @@ Mesures de performance : `cargo run --release -p fabweave-core --example bench` 
 | `models/` | Le catalogue de modèles `.weave`, par catégorie |
 | `profiles/` | Profils imprimantes et filaments (TOML) |
 | `ui/` | Interface Svelte 5 (skill `fab-design-system`) |
-| `docs/` | [Fonctions](docs/FEATURES.md), [format des modèles et des profils](docs/WEAVE_FORMAT.md), [décisions](docs/adr) |
+| `docs/` | [Guide](docs/guide/README.md), [fonctions](docs/FEATURES.md), [format des modèles et des profils](docs/WEAVE_FORMAT.md), [décisions](docs/adr), [fiches de validation](docs/validation/README.md) |
 
 ## Licence
 

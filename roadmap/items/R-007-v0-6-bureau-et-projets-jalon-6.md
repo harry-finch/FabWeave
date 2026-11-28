@@ -55,7 +55,7 @@ Ordre choisi par l'utilisateur le 17/11/2026 :
 
 1. **Projet** (DESK-04, ADR-0009) : `.fabweave.json` tout embarqué (modèle et profils recopiés), toujours embarqué dans le G-code et le `.gcode.3mf`, menu Fichier (Nouveau, Ouvrir, Enregistrer), nom du projet ; dépôt d'un projet ou d'un G-code de FabWeave. *Fait le 17/11/2026 : moteur testé (même projet → même G-code, octet pour octet) ; interface vérifiée par `npm run check` seulement, navigateur indisponible.* ⏸ Essai par l'utilisateur (A-013).
 2. **Bureau** : fichiers récents, dossier de modèles surveillé, Ouvrir / Enregistrer natifs. Choix de l'utilisateur du 17/11/2026 : un seul dossier, choisi dans le menu Fichier (aucun par défaut) ; récents et Enregistrer sous dans le menu Fichier de l'application, pas de menu natif. *Fait le 17/11/2026 : commandes Tauri (dialogues, lecture, écriture atomique, surveillance par `notify`), groupe « Dossier … » du catalogue, 10 fichiers récents ; construit, non essayé.* ⏸ Essai par l'utilisateur (A-014).
-3. **Linux** dans la CI, essai Windows (A-008). *Workflow `linux.yml` (AppImage et .deb) écrit le 17/11/2026, jamais lancé* ⏸ (A-015).
+3. **Linux** dans la CI, essai Windows (A-008). *Workflow `linux.yml` (AppImage et .deb) écrit le 17/11/2026, jamais lancé ; remplacé le 28/11/2026 par `release.yml` (R-011), qui construit les trois systèmes* ⏸ (A-015).
 
 ## État et source
 

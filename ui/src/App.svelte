@@ -32,7 +32,8 @@
   import { persist } from './lib/storage.svelte';
   import { saveFile } from './lib/save';
   import { ui } from './lib/ui.svelte';
-  import { labelled, t } from './lib/i18n.svelte';
+  import { i18n, labelled, t } from './lib/i18n.svelte';
+  import { REPO } from './lib/app';
   import { text } from './lib/text';
   import { toAlerts } from './lib/issues';
   import { fmtDuration, fmtLength, lengthUnit, num, numTrim } from './lib/format';
@@ -251,6 +252,14 @@
     else if ('error' in saved) ui.toast(saved.error);
   }
 
+  /** Bureau : un lien externe (guide, dépôt, source) s'ouvre dans le navigateur du système. */
+  function linkClick(e: MouseEvent) {
+    const a = (e.target as HTMLElement | null)?.closest?.('a[href^="https://"]') as HTMLAnchorElement | null;
+    if (!desktop || !a) return;
+    e.preventDefault();
+    void desktop.openLink(a.href).catch((err) => ui.toast(String(err)));
+  }
+
   function keydown(e: KeyboardEvent) {
     const el = e.target as HTMLElement | null;
     if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
@@ -288,6 +297,7 @@
 
 <svelte:window
   onkeydown={keydown}
+  onclick={linkClick}
   ondragenter={(e) => {
     if (!hasFiles(e)) return;
     dragDepth++;
@@ -581,7 +591,10 @@
       <dt><kbd>🖱</kbd></dt>
       <dd>{t('help.keys.orbit')}</dd>
     </dl>
-    <p class="about-link"><button class="btn" type="button" onclick={() => { ui.help = false; about = true; }}>{t('about.open')}</button></p>
+    <p class="about-link">
+      <a class="btn" href={`${REPO}/tree/main/docs/guide/${i18n.locale}`} target="_blank" rel="noreferrer">{t('help.guide')}</a>
+      <button class="btn" type="button" onclick={() => { ui.help = false; about = true; }}>{t('about.open')}</button>
+    </p>
   </Dialog>
 {/if}
 
@@ -721,6 +734,12 @@
     margin: 0 0 var(--s3);
     padding-left: var(--s4);
     color: var(--text-secondary);
+  }
+
+  .about-link {
+    display: flex;
+    gap: var(--s2);
+    margin: var(--s3) 0 0;
   }
 
   .keys {

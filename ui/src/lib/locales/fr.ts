@@ -733,6 +733,7 @@ const fr = {
   help: {
     title: 'Aide',
     shortcuts: 'Raccourcis',
+    guide: 'Guide d’utilisation',
     steps: {
       one: 'Choisir un modèle dans le catalogue.',
       two: 'Régler ses paramètres : le parcours se recalcule aussitôt.',

@@ -1,7 +1,7 @@
 // Éditeur de nœuds (R-015) : le `.weave` écrit par un graphe se lit et se
 // calcule sans erreur, donne le même parcours que le modèle équivalent écrit
 // à la main, et le graphe rangé dans le modèle se relit à l'identique.
-// `node --test tests/` après `cargo build -p fabweave-cli`.
+// `npm run test:nodes` après `cargo build -p fabweave-cli`.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

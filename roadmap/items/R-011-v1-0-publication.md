@@ -2,7 +2,7 @@
 id: R-011
 titre: "v1.0 — Publication"
 resume: "Documentation utilisateur FR / EN, installeurs non signés des trois systèmes publiés ensemble à chaque version, fiches de validation des modèles imprimés."
-statut: specifiee
+statut: en-cours
 jalon: v1.0
 cree: 2026-10-24
 maj: 2026-11-28

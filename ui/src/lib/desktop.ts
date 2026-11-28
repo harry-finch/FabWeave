@@ -34,6 +34,8 @@ function bridge(invoke: Invoke) {
     },
     /** Écriture atomique (fichier temporaire puis renommage). */
     writeFile: (path: string, text: string) => invoke<void>('write_file', { path, text }),
+    /** Adresse `https://` ouverte dans le navigateur du système. */
+    openLink: (url: string) => invoke<void>('open_link', { url }),
     /** Surveille un dossier (ou plus aucun) ; rend ses modèles du moment. */
     watchFolder: (path: string | null) => invoke<FolderFile[]>('watch_folder', { path }),
     /** Modifications du dossier surveillé ; rend de quoi arrêter l'écoute. */

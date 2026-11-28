@@ -7,3 +7,6 @@ export const APP_NAME = 'FabWeave';
 
 /** Clé du stockage local, préfixée par l'application. */
 export const storageKey = (key: string) => `${APP_ID}.${key}`;
+
+/** Dépôt public : guide, versions publiées. */
+export const REPO = 'https://github.com/harry-finch/FabWeave';
