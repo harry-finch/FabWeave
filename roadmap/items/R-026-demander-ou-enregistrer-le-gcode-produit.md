@@ -2,7 +2,7 @@
 id: R-026
 titre: "Demander où enregistrer le G-code produit"
 resume: "À chaque export, le G-code demande où l'enregistrer (dialogue natif au bureau, sélecteur du navigateur quand il existe), dans le dernier dossier utilisé."
-statut: specifiee
+statut: a-tester
 jalon: v1.0
 cree: 2026-11-23
 maj: 2026-11-28

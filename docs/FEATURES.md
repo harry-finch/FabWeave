@@ -175,6 +175,7 @@ Les ports de FullControl (GPL-3.0) citent leur source dans `[meta]`. L'ordre dan
 | UI-08 | Section « Plateau » : position, rotation, copies, écart, adhésion (conseil du modèle rappelé) ; buse sous l'imprimante ; segments hors plateau en rouge dans la vue | v0.3 | fait |
 | UI-09 | Calcul au relâchement quand le premier calcul d'un geste dépasse 60 ms (barre d'état orange) | v0.1 | fait |
 | UI-10 | Mesures et dimensions dans l'unité d'affichage (mm, pouces) | v0.1 | fait |
+| UI-11 | Export toujours demandé : dialogue natif au bureau (dernier dossier mémorisé, écriture atomique des octets), sélecteur du navigateur quand il existe, sinon Téléchargements ; G-code, paquet, image, profil, bibliothèque (R-026) | v1.0 | fait |
 
 ## Bureau, outils et projets (DESK)
 

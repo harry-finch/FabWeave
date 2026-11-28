@@ -23,6 +23,7 @@
   // valeurs s'affichent dans une fiche à côté du pointeur.
   // Export PNG (VIEW-10) : la vue telle qu'elle est (thème, avancement, coupe),
   // sans les étiquettes, environ 3 000 px de large (8 192 au plus).
+  import { saveFile } from '../lib/save';
   import { onMount, untrack } from 'svelte';
   import * as THREE from 'three';
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -677,15 +678,10 @@
     renderer.setPixelRatio(before);
     renderer.setSize(w, h, false);
     render();
-    const blob = await (await fetch(url)).blob();
-    const name = `${fitKey.split('/').pop() || 'fabweave'}_vue.png`;
-    const link = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = link;
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(link), 1000);
-    ui.toast(t('view.pngDone', { name }));
+    const bytes = new Uint8Array(await (await (await fetch(url)).blob()).arrayBuffer());
+    const r = await saveFile(`${fitKey.split('/').pop() || 'fabweave'}_vue.png`, bytes, 'image/png');
+    if (r.ok) ui.toast(t('view.pngDone', { name: r.name }));
+    else if ('error' in r) ui.toast(r.error);
   }
 
   export function refit() {

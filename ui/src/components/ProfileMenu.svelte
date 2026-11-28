@@ -3,6 +3,7 @@
   // modifier (un profil livré se copie d'abord), dupliquer, importer un
   // profil (FabWeave, PrusaSlicer, Bambu Studio, OrcaSlicer), exporter en
   // TOML, supprimer un profil de l'utilisateur (annulable).
+  import { saveFile } from '../lib/save';
   import { Copy, Download, Ellipsis, FileUp, Pencil, Trash2 } from '@lucide/svelte';
   import Popover from './Popover.svelte';
   import { store, type ProfileEntry } from '../lib/store.svelte';
@@ -29,16 +30,12 @@
   const name = (e: ProfileEntry<AnyProfile>) =>
     e.profile ? text(kind === 'printer' ? (e.profile as PrinterProfile).printer.name : (e.profile as FilamentProfile).filament.name) : e.id;
 
-  function exportToml() {
+  async function exportToml() {
     const f = entry && store.exportProfile(kind, entry.id);
     if (!f) return;
-    const url = URL.createObjectURL(new Blob([f.text], { type: 'application/toml' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = f.name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    ui.toast(t('export.done', { name: f.name }));
+    const r = await saveFile(f.name, f.text, 'application/toml');
+    if (r.ok) ui.toast(t('export.done', { name: r.name }));
+    else if ('error' in r) ui.toast(r.error);
   }
 
   async function remove() {

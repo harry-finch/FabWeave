@@ -45,7 +45,7 @@ La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md)
    Publier une bêta avec l'application macOS pour tester et valider tout ce qui reste ouvert (v0.3, v0.4, v0.5).
 11. **[R-009 Audit technique, lot 2](roadmap/items/R-009-audit-technique-lot-2.md)** · À tester
    Budgets de calcul avant allocation, CI à chaque push, sauvegardes locales jamais perdues en silence, identifiants des modèles personnels sans collision, export CLI atomique.
-12. **[R-026 Demander où enregistrer le G-code produit](roadmap/items/R-026-demander-ou-enregistrer-le-gcode-produit.md)** · Spécifiée · jalon v1.0
+12. **[R-026 Demander où enregistrer le G-code produit](roadmap/items/R-026-demander-ou-enregistrer-le-gcode-produit.md)** · À tester · jalon v1.0
    À chaque export, le G-code demande où l'enregistrer (dialogue natif au bureau, sélecteur du navigateur quand il existe), dans le dernier dossier utilisé.
 13. **[R-010 Audit technique, lot 3](roadmap/items/R-010-audit-technique-lot-3.md)** · Spécifiée
    Moteur relançable après une panne, aperçu et export liés à la même révision, tests de l'interface (Playwright) dans la CI, CSP.
@@ -86,6 +86,7 @@ La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md)
 - [ ] [A-027](roadmap/actions/A-027-regarder-un-passage-de-la-ci-controles-sur.md) Regarder un passage de la CI « Contrôles » sur GitHub (tester, R-009)
 - [ ] [A-028](roadmap/actions/A-028-exporter-puis-reimporter-la-bibliotheque-du.md) Exporter puis réimporter la bibliothèque du poste (tester, R-009)
 - [ ] [A-029](roadmap/actions/A-029-deposer-deux-modeles-aux-noms-voisins.md) Déposer deux modèles aux noms voisins (tester, R-009)
+- [ ] [A-030](roadmap/actions/A-030-exporter-un-g-code-sur-la-carte-sd-depuis-l.md) Exporter un G-code sur la carte SD depuis l'application macOS (tester, R-026)
 
 ## Livré
 

@@ -65,16 +65,53 @@ async fn pick_open(app: AppHandle) -> Option<String> {
         .map(|p| p.to_string_lossy().into_owned())
 }
 
-/// Emplacement d'un projet à enregistrer.
+/// Emplacement d'un fichier à enregistrer (projet, G-code, image…), avec
+/// son extension et le dossier où ouvrir le dialogue (le dernier utilisé).
 #[tauri::command]
-async fn pick_save(app: AppHandle, name: String) -> Option<String> {
-    app.dialog()
-        .file()
-        .set_file_name(name)
-        .add_filter("FabWeave", &["json"])
-        .blocking_save_file()
+async fn pick_save(app: AppHandle, name: String, ext: Option<String>, dir: Option<String>) -> Option<String> {
+    let ext = ext.unwrap_or_else(|| "json".into());
+    let mut d = app.dialog().file().set_file_name(name).add_filter(ext.to_uppercase(), &[ext.as_str()]);
+    if let Some(dir) = dir.filter(|d| Path::new(d).is_dir()) {
+        d = d.set_directory(dir);
+    }
+    d.blocking_save_file()
         .and_then(|p| p.into_path().ok())
         .map(|p| p.to_string_lossy().into_owned())
+}
+
+/// Écriture atomique d'octets bruts (G-code, paquet, image) : le corps de la
+/// requête, le chemin dans l'en-tête `x-path` (encodé en URI).
+#[tauri::command]
+fn write_bytes(request: tauri::ipc::Request) -> Result<(), String> {
+    let tauri::ipc::InvokeBody::Raw(data) = request.body() else {
+        return Err("corps binaire attendu".into());
+    };
+    let path = request
+        .headers()
+        .get("x-path")
+        .and_then(|v| v.to_str().ok())
+        .map(percent_decode)
+        .ok_or("chemin manquant")?;
+    write_atomic(Path::new(&path), data)
+}
+
+/// Décodage `%XX` d'un en-tête (chemins non ASCII).
+fn percent_decode(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' && i + 2 < b.len() {
+            if let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16) {
+                out.push(v);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(b[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
 }
 
 #[tauri::command]
@@ -106,11 +143,22 @@ fn read_file(path: String, tail: Option<u64>) -> Result<Response, String> {
 /// jamais laisser un projet à moitié écrit.
 #[tauri::command]
 fn write_file(path: String, text: String) -> Result<(), String> {
-    let target = PathBuf::from(&path);
+    write_atomic(Path::new(&path), text.as_bytes())
+}
+
+/// Fichier temporaire voisin, données forcées sur le disque, renommage.
+fn write_atomic(target: &Path, data: &[u8]) -> Result<(), String> {
+    use std::io::Write;
     let name = target.file_name().ok_or("chemin sans nom de fichier")?;
     let tmp = target.with_file_name(format!(".{}.tmp", name.to_string_lossy()));
-    std::fs::write(&tmp, text).map_err(|e| e.to_string())?;
-    std::fs::rename(&tmp, &target).map_err(|e| {
+    let r = (|| -> std::io::Result<()> {
+        let mut f = std::fs::File::create(&tmp)?;
+        f.write_all(data)?;
+        f.sync_all()?;
+        drop(f);
+        std::fs::rename(&tmp, target)
+    })();
+    r.map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
         e.to_string()
     })
@@ -218,6 +266,7 @@ fn main() {
             pick_folder,
             read_file,
             write_file,
+            write_bytes,
             watch_folder
         ])
         .setup(|app| {

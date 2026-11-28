@@ -27,6 +27,7 @@
   import { store, type ExportFormat, type ProfileEntry } from './lib/store.svelte';
   import { baseName, desktop } from './lib/desktop';
   import { persist } from './lib/storage.svelte';
+  import { saveFile } from './lib/save';
   import { ui } from './lib/ui.svelte';
   import { labelled, t } from './lib/i18n.svelte';
   import { text } from './lib/text';
@@ -146,15 +147,6 @@
     if (path) await openPath(path);
   }
 
-  function download(name: string, data: BlobPart, type: string) {
-    const url = URL.createObjectURL(new Blob([data], { type }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
   /** Enregistre le projet : au même endroit (bureau, ⌘S), ailleurs (`as`), ou en téléchargement (web). */
   async function saveProject(as = false) {
     const r = await store.saveProject();
@@ -163,8 +155,9 @@
       return;
     }
     if (!desktop) {
-      download(r.name, r.text, 'application/json');
-      ui.toast(t('file.saved', { name: r.name }));
+      const saved = await saveFile(r.name, r.text, 'application/json');
+      if (saved.ok) ui.toast(t('file.saved', { name: saved.name }));
+      else if ('error' in saved) ui.toast(saved.error);
       return;
     }
     const path = (!as && store.projectPath) || (await desktop.pickSave(r.name));
@@ -180,10 +173,11 @@
     ui.toast(t('file.saved', { name: baseName(path) }));
   }
 
-  function exportLibrary() {
+  async function exportLibrary() {
     const lib = store.exportLibrary();
-    download(lib.name, lib.text, 'application/json');
-    ui.toast(t('library.exported', { name: lib.name }));
+    const r = await saveFile(lib.name, lib.text, 'application/json');
+    if (r.ok) ui.toast(t('library.exported', { name: r.name }));
+    else if ('error' in r) ui.toast(r.error);
   }
 
   async function chooseFolder() {
@@ -232,8 +226,9 @@
       return;
     }
     const name = `${store.fileBase}_${store.printer?.printer.id ?? 'printer'}_${store.filament?.filament.type ?? 'filament'}.${format === '3mf' ? 'gcode.3mf' : 'gcode'}`;
-    download(name, r.data as BlobPart, format === '3mf' ? 'application/vnd.ms-package.3dmanufacturing-3dmodel+xml' : 'text/plain');
-    ui.toast(t('export.done', { name }));
+    const saved = await saveFile(name, r.data, format === '3mf' ? 'application/vnd.ms-package.3dmanufacturing-3dmodel+xml' : 'text/plain');
+    if (saved.ok) ui.toast(t('export.done', { name: saved.name }));
+    else if ('error' in saved) ui.toast(saved.error);
   }
 
   function keydown(e: KeyboardEvent) {
