@@ -23,6 +23,8 @@ use fabweave_core::plan::Stats;
 use fabweave_core::{Issue, Severity, Workbench};
 use serde_json::{json, Map, Value};
 
+mod mcp;
+
 const MK4S: &str = include_str!("../../../profiles/printers/prusa_mk4s.toml");
 const PLA: &str = include_str!("../../../profiles/filaments/generic_pla.toml");
 
@@ -30,6 +32,7 @@ const USAGE: &str = "usage :
   fabweave check  <modèle.weave> [options]   calcul aux valeurs par défaut et aux bornes de chaque paramètre
   fabweave stats  <modèle.weave> [options]   mesures aux valeurs données
   fabweave export <modèle.weave> -o <sortie.gcode> [options]
+  fabweave mcp                               serveur MCP (stdio) pour un agent IA, voir docs/MCP.md
 options :
   --printer <profil.toml>   profil imprimante (défaut : Prusa MK4S)
   --filament <profil.toml>  profil filament (défaut : PLA générique)
@@ -288,6 +291,10 @@ fn read(path: &str) -> Result<String, String> {
 }
 
 fn run() -> Result<bool, String> {
+    if std::env::args().nth(1).as_deref() == Some("mcp") {
+        mcp::serve().map_err(|e| format!("mcp : {e}"))?;
+        return Ok(true);
+    }
     let mut a = parse_args()?;
     let mut w = Workbench::default();
     let printer = a.printer.as_deref().map(read).transpose()?;

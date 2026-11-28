@@ -188,7 +188,7 @@ Les ports de FullControl (GPL-3.0) citent leur source dans `[meta]`. L'ordre dan
 | DESK-03 | Application Tauri : macOS faite (v0.9-beta1) ; dialogues natifs Ouvrir / Enregistrer sous, ⌘S au même endroit, fichiers récents, dossier de modèles surveillé (17/11, non essayés) ; Windows et Linux construits par les workflows `windows.yml` et `linux.yml`, jamais lancés | v0.6 | en cours |
 | DESK-04 | Projet `.fabweave.json` (menu Fichier, ⌘S, nom du projet), projet embarqué dans le G-code et le `.gcode.3mf` ; dépôt d'un projet ou d'un G-code de FabWeave rouvre la préparation (ADR-0009) ; interface non essayée dans un navigateur | v0.6 | en cours |
 | DESK-05 | Envoi à l'imprimante (PrusaLink, OctoPrint, Moonraker) | après v1.0 | prévu |
-| DESK-06 | Serveur MCP (stdio) pour un agent IA | après v1.0 | prévu |
+| DESK-06 | Serveur MCP (stdio) : `fabweave mcp`, sept outils (catalogue, profils, spécification, modèle, vérification, image PNG, export), catalogue intégré au binaire ; [docs/MCP.md](MCP.md) (R-014) | v1.0 | fait |
 | DESK-07 | CI : workflow « Contrôles » à chaque push et pull request sur main (tests, Clippy sans avertissement, WebAssembly, `npm run check`) ; builds de bureau manuels (R-009, AUD-011) | v0.7 | fait |
 | DESK-08 | Bibliothèque du poste : export et import (`fabweave.library`), bandeau si l'enregistrement échoue, données abîmées mises de côté ; modèles personnels : même nom = mise à jour annulable, sinon suffixe ; export CLI atomique (R-009 ; interface non essayée dans un navigateur) | v0.7 | fait |
 

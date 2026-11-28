@@ -708,3 +708,8 @@ Accès navigateur indisponible ; contrôle natif de Vivaldi refusé par l’outi
 ## 2026-11-28 — R-019 : À propos et figure
 
 Noyau Hairline et figure `ripple-vase` repris tels quels de la page autonome dans `ui/src/lib/figure/` (modules, déclarations de types minimales), composant `Figure.svelte` (scène 400 × 320, plaque et trait vif tirés des jetons `--hairline-*`, ajoutés à `app.css` comme dans le kit), fenêtre `AboutDialog` ouverte depuis le menu Fichier et l'aide. Test Playwright dans les deux thèmes ; **captures regardées** (Playwright, 1 440 × 900) : figure lisible dans les deux thèmes, pointeur qui lève le relief. Premier contrôle visuel de la figure, qui avance A-011 sans la clore (parcours et 240 px restent à juger par l'utilisateur).
+
+
+## 2026-11-28 — R-014 : serveur MCP
+
+`fabweave mcp` : JSON-RPC 2.0 sur stdio, un message par ligne, sans nouvelle dépendance ; `initialize`, `ping`, `tools/list`, `tools/call`, notifications ignorées, méthode inconnue → `-32601`. Sept outils : `list_catalog`, `list_profiles`, `read_spec`, `read_model`, `check_model`, `render_preview` (PNG de `image::thumbnail`, contenu image MCP), `export_gcode` (écriture atomique, refus en erreur). `build.rs` intègre catalogue, profils, WEAVE_FORMAT et prompt au binaire. Test : une session complète (succès et erreurs) ; image regardée (« Forme libre », pétales et torsion lisibles). Documentation `docs/MCP.md`. **Non vérifié** : branchement réel dans Claude Desktop ou Claude Code (A-033).

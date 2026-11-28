@@ -2,7 +2,7 @@
 id: R-014
 titre: "Serveur MCP (DESK-06)"
 resume: "Commande fabweave mcp : un agent IA liste, vérifie, prévisualise (PNG) et exporte des modèles par MCP (stdio)."
-statut: specifiee
+statut: a-tester
 cree: 2026-10-30
 maj: 2026-11-28
 livree:

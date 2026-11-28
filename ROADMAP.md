@@ -51,7 +51,7 @@ La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md)
    Moteur relançable après une panne, aperçu et export liés à la même révision, tests de l'interface (Playwright) dans la CI, CSP.
 14. **[R-019 Afficher la figure de FabWeave dans l’application](roadmap/items/R-019-afficher-la-figure-de-fabweave-dans-l.md)** · À tester
    Fenêtre À propos (version, licence, crédits) avec la figure animée du vase ondulé sous une buse.
-15. **[R-014 Serveur MCP (DESK-06)](roadmap/items/R-014-serveur-mcp-desk-06.md)** · Spécifiée
+15. **[R-014 Serveur MCP (DESK-06)](roadmap/items/R-014-serveur-mcp-desk-06.md)** · À tester
    Commande fabweave mcp : un agent IA liste, vérifie, prévisualise (PNG) et exporte des modèles par MCP (stdio).
 16. **[R-012 v1.1 — Habiller un volume (jalon 7)](roadmap/items/R-012-v1-1-habiller-un-volume-jalon-7.md)** · Spécifiée · jalon v1.1
    Importer un volume 3D (STL, 3MF) et l'habiller d'un motif du catalogue imprimé en une spirale continue.
@@ -89,6 +89,7 @@ La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md)
 - [ ] [A-030](roadmap/actions/A-030-exporter-un-g-code-sur-la-carte-sd-depuis-l.md) Exporter un G-code sur la carte SD depuis l'application macOS (tester, R-026)
 - [ ] [A-031](roadmap/actions/A-031-reconstruire-l-application-macos-et-verifier-qu.md) Reconstruire l'application macOS et vérifier qu'elle marche toujours avec la CSP (tester, R-010)
 - [ ] [A-032](roadmap/actions/A-032-ouvrir-a-propos-et-juger-la-figure.md) Ouvrir À propos et juger la figure (tester, R-019)
+- [ ] [A-033](roadmap/actions/A-033-brancher-fabweave-mcp-dans-claude-et-faire.md) Brancher fabweave mcp dans Claude et faire produire un modèle (tester, R-014)
 
 ## Livré
 
