@@ -690,3 +690,16 @@ Accès navigateur indisponible ; contrôle natif de Vivaldi refusé par l’outi
 **Choix de l'utilisateur** (questions groupées, développement à enchaîner sans relecture séparée) : G-code toujours demandé (R-026) ; envoi à l'imprimante écarté (R-013) ; serveur MCP dans l'outil `fabweave` (R-014) ; atelier avec éditeur de code et éditeur de nœuds de programmation visuelle complète (R-015) ; lot 3 de l'audit sans notarisation (R-010) ; v1.0 sans version web : documentation FR / EN, installeurs non signés publiés ensemble, fiches de validation (R-011) ; À propos avec la figure (R-019) ; ADR de R-012 sur la base de l'essai du 29/10, sans arrêt. R-007 passé à tester (code des trois étapes fait).
 
 **R-026.** `lib/save.ts` : bureau, dialogue natif avec l'extension et le dernier dossier d'export (`export-dir.v1`), commande `write_bytes` (octets bruts dans le corps de la requête Tauri, chemin dans l'en-tête `x-path`, écriture atomique partagée avec `write_file`) ; web, `showSaveFilePicker` quand il existe, sinon Téléchargements ; annuler n'exporte rien. G-code, paquet `.gcode.3mf`, image PNG, profil TOML, bibliothèque et projet (web) passent par là. **Non vérifié** : dialogues dans l'application (pas d'accès à l'écran).
+
+
+## 2026-11-28 — R-010 : audit technique, lot 3
+
+**Moteur relançable (AUD-007).** `EngineClient` : `#fail` rejette toutes les demandes en cours (`engine.failed`), vide la file des calculs, prévient le store ; `restart()` termine le Worker et en crée un neuf. Le Worker répond à chaque demande même si le WebAssembly n'a pas pu se charger. Store : `restartEngine()` recharge tout, bandeau « Le moteur de calcul s'est arrêté » avec « Relancer le moteur ».
+
+**Révisions (AUD-008).** Synchronisations en file (`#syncChain`), compteur `syncing` ; l'export et l'enregistrement du projet attendent la file ; bouton d'export désactivé pendant un chargement ou un calcul.
+
+**CSP.** Greffon Vite qui écrit la politique dans la page : scripts, WebAssembly (`wasm-unsafe-eval`), Worker, images et polices de l'application seulement, aucune connexion extérieure ; IPC de Tauri permis dans la version construite, WebSocket de Vite en développement. Script de thème sorti de la page (`public/theme-init.js`).
+
+**Tests de l'interface.** Playwright (Chromium sans fenêtre), `npm run test:ui`, dans la CI : export d'un G-code avec son projet, paramètre modifié, export après changement d'imprimante, projet enregistré puis rouvert, bibliothèque exportée puis réimportée, stockage plein signalé, panne du moteur et relance, connexion extérieure bloquée ; aucune violation de CSP tolérée. 8 réussis en 30 s.
+
+**Non vérifié.** La CSP dans l'application de bureau (IPC de Tauri) : application non lancée par l'agent ; à vérifier à la première reconstruction (A-031).

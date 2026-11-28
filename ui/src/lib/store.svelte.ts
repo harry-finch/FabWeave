@@ -184,6 +184,10 @@ export interface ProfileEntry<T> {
 class Store {
   engine = new EngineClient();
   status = $state<'loading' | 'ready' | 'failed'>('loading');
+  /** Cause de la dernière panne du moteur (détail technique). */
+  engineError = $state('');
+  /** Synchronisations en cours (chargement des profils, du modèle…) : pas d'export pendant ce temps. */
+  syncing = $state(0);
   version = $state('');
 
   catalog = $state<CatalogEntry[]>([]);
@@ -248,9 +252,15 @@ class Store {
     this.engine.onReady = (v) => {
       this.version = v;
       this.status = 'ready';
-      void this.#start();
+      // Après une relance : le catalogue est déjà là, il suffit de tout recharger.
+      if (this.catalog.length) void this.#sync();
+      else void this.#start();
     };
-    this.engine.onFailed = () => (this.status = 'failed');
+    this.engine.onFailed = (e) => {
+      if (e === 'restart') return;
+      this.status = 'failed';
+      this.engineError = e;
+    };
     this.engine.onFrame = (f) => {
       this.frame = f;
       this.computing = false;
@@ -344,7 +354,30 @@ class Store {
   }
 
   /** Charge dans le moteur ce qui a changé (modèle, profils), puis calcule. */
-  async #sync() {
+  /** Les synchronisations se suivent, jamais en même temps (AUD-008) : l'état
+   * du moteur est toujours celui d'un document entier. */
+  #syncChain: Promise<void> = Promise.resolve();
+
+  #sync(): Promise<void> {
+    this.syncing++;
+    this.#syncChain = this.#syncChain
+      .then(() => this.#syncOnce())
+      .catch(() => {
+        /* panne du moteur : signalée par onFailed */
+      })
+      .finally(() => this.syncing--);
+    return this.#syncChain;
+  }
+
+  /** Relance le moteur après une panne ; tout est rechargé. */
+  restartEngine() {
+    this.status = 'loading';
+    this.engineError = '';
+    this.#loaded = { model: '', printer: '', filament: '', setup: '', name: '' };
+    this.engine.restart();
+  }
+
+  async #syncOnce() {
     const d = $state.snapshot(this.doc);
     const issues: Issue[] = [];
     const todo: Promise<void>[] = [];
@@ -560,6 +593,7 @@ class Store {
   /** Projet `.fabweave.json` des valeurs courantes. */
   async saveProject(): Promise<{ ok: true; name: string; text: string } | { ok: false }> {
     try {
+      await this.#syncChain;
       const text = await this.engine.project(JSON.stringify(this.current));
       return { ok: true, name: `${this.fileBase}.fabweave.json`, text };
     } catch {
@@ -976,6 +1010,8 @@ class Store {
    * `.gcode.3mf` des Bambu Lab), ou les messages qui le bloquent. */
   async exportFile(format: ExportFormat): Promise<{ ok: true; data: string | Uint8Array } | { ok: false; issues: Issue[] }> {
     try {
+      // Exporter l'état affiché : attendre les synchronisations en cours.
+      await this.#syncChain;
       const values = JSON.stringify(this.current);
       return { ok: true, data: format === '3mf' ? await this.engine.gcode3mf(values) : await this.engine.gcode(values) };
     } catch (e) {

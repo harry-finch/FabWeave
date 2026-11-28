@@ -16,8 +16,40 @@ const watchCatalogue = (): Plugin => ({
   },
 });
 
+/**
+ * Politique de sécurité du contenu (R-010) : scripts, WebAssembly, Worker,
+ * images et polices de l'application seulement ; aucune connexion vers
+ * l'extérieur. Styles en ligne permis (Svelte et Vite en injectent). Version
+ * construite : IPC de Tauri (`ipc:`, `http://ipc.localhost`) pour le bureau ;
+ * développement : WebSocket du rechargement à chaud.
+ */
+export const policy = (dev: boolean) =>
+  [
+    "default-src 'self'",
+    "script-src 'self' 'wasm-unsafe-eval'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "worker-src 'self' blob:",
+    `connect-src 'self' ${dev ? 'ws://localhost:5175' : 'ipc: http://ipc.localhost'}`,
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join('; ');
+
+const contentSecurityPolicy = (): Plugin => {
+  let dev = false;
+  return {
+    name: 'fabweave-csp',
+    configResolved(c) {
+      dev = c.command === 'serve';
+    },
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy(dev) }, injectTo: 'head-prepend' }],
+  };
+};
+
 export default defineConfig({
-  plugins: [svelte(), watchCatalogue()],
+  plugins: [svelte(), watchCatalogue(), contentSecurityPolicy()],
   server: { port: 5175, strictPort: true, fs: { allow: ['..'] } },
   preview: { port: 4175 },
   worker: { format: 'es' },

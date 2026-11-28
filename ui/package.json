@@ -11,9 +11,11 @@
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "bench": "node scripts/bench-wasm.mjs",
-    "desktop": "cd ../crates/fabweave-desktop && npm exec --yes --package=@tauri-apps/cli@2.12.3 -- tauri build"
+    "desktop": "cd ../crates/fabweave-desktop && npm exec --yes --package=@tauri-apps/cli@2.12.3 -- tauri build",
+    "test:ui": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tsconfig/svelte": "^5.0.8",
     "@types/three": "^0.186.0",

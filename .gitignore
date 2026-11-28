@@ -31,3 +31,7 @@ tmp/
 # Planches de contrôle des figures Hairline
 /branding/illustrations/*.png
 /branding/illustrations/*-source.txt
+
+# Résultats des tests de l'interface (Playwright)
+/ui/test-results/
+/ui/playwright-report/

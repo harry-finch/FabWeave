@@ -2,7 +2,7 @@
 id: R-010
 titre: "Audit technique, lot 3"
 resume: "Moteur relançable après une panne, aperçu et export liés à la même révision, tests de l'interface (Playwright) dans la CI, CSP."
-statut: specifiee
+statut: a-tester
 cree: 2026-11-02
 maj: 2026-11-28
 livree:

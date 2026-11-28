@@ -70,6 +70,10 @@ const fr = {
     on: 'Oui',
     off: 'Non',
   },
+  engine: {
+    failed: 'Le moteur de calcul s’est arrêté : les demandes en cours sont annulées, rien n’a été exporté.',
+    restart: 'Relancer le moteur',
+  },
   library: {
     export: 'Exporter ma bibliothèque',
     exportHint: 'Un fichier avec vos modèles et profils personnels, à garder ou à rouvrir sur un autre poste.',
@@ -575,6 +579,9 @@ const fr = {
     },
     export: {
       failed: 'L’export a échoué.',
+    },
+    engine: {
+      failed: 'Moteur de calcul arrêté : relancez-le.',
     },
   },
   status: {

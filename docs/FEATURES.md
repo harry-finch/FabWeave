@@ -176,6 +176,7 @@ Les ports de FullControl (GPL-3.0) citent leur source dans `[meta]`. L'ordre dan
 | UI-09 | Calcul au relâchement quand le premier calcul d'un geste dépasse 60 ms (barre d'état orange) | v0.1 | fait |
 | UI-10 | Mesures et dimensions dans l'unité d'affichage (mm, pouces) | v0.1 | fait |
 | UI-11 | Export toujours demandé : dialogue natif au bureau (dernier dossier mémorisé, écriture atomique des octets), sélecteur du navigateur quand il existe, sinon Téléchargements ; G-code, paquet, image, profil, bibliothèque (R-026) | v1.0 | fait |
+| UI-12 | Moteur relançable après une panne (bandeau, demandes rejetées), synchronisations en file et export lié à l'état affiché ; CSP (aucun script en ligne, aucune connexion extérieure) ; huit scénarios Playwright dans la CI (R-010) | v1.0 | fait |
 
 ## Bureau, outils et projets (DESK)
 

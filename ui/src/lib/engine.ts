@@ -2,14 +2,19 @@
 // calcul en cours ; si les valeurs changent pendant ce temps, seules les plus
 // récentes sont envoyées ensuite. Chargements et export passent par des
 // promesses, dans l'ordre d'envoi.
+//
+// Panne (R-010, AUD-007) : chargement du WebAssembly raté, erreur du Worker
+// ou message `failed` ; toutes les demandes en cours sont rejetées, plus rien
+// n'attend, et `restart()` relance un Worker neuf.
 
 import type { FrameData } from './types';
 
 type Pending = { resolve: (v: any) => void; reject: (e: Error) => void };
 
 export class EngineClient {
-  #worker: Worker;
+  #worker!: Worker;
   #busy = false;
+  #dead = false;
   #queued: string | null = null;
   #seq = 0;
   #pending = new Map<number, Pending>();
@@ -20,9 +25,34 @@ export class EngineClient {
   onFrameError: (error: string) => void = () => {};
 
   constructor() {
+    this.#spawn();
+  }
+
+  #spawn() {
+    this.#dead = false;
     this.#worker = new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module' });
     this.#worker.onmessage = (ev) => this.#receive(ev.data);
-    this.#worker.onerror = (ev) => this.onFailed(ev.message);
+    this.#worker.onerror = (ev) => this.#fail(ev.message || 'worker');
+  }
+
+  /** Panne : demandes en cours rejetées, calculs abandonnés. */
+  #fail(error: string) {
+    if (this.#dead) return;
+    this.#dead = true;
+    const pending = [...this.#pending.values()];
+    this.#pending.clear();
+    this.#busy = false;
+    this.#queued = null;
+    for (const p of pending) p.reject(new Error(JSON.stringify([{ code: 'engine.failed', severity: 'error', detail: error }])));
+    this.onFrameError(error);
+    this.onFailed(error);
+  }
+
+  /** Relance un moteur neuf (après une panne) ; `onReady` sera rappelé. */
+  restart() {
+    this.#worker.terminate();
+    this.#fail('restart');
+    this.#spawn();
   }
 
   #receive(msg: any) {
@@ -31,7 +61,7 @@ export class EngineClient {
         this.onReady(msg.version);
         break;
       case 'failed':
-        this.onFailed(msg.error);
+        this.#fail(msg.error);
         break;
       case 'frame':
       case 'frame-error':
@@ -56,6 +86,7 @@ export class EngineClient {
 
   /** Calcule le parcours pour ces valeurs (JSON `{ id: valeur }`). */
   compute(values: string) {
+    if (this.#dead) return;
     if (this.#busy) {
       this.#queued = values;
       return;
@@ -66,6 +97,7 @@ export class EngineClient {
 
   #call<T = string>(msg: Record<string, unknown>): Promise<T> {
     const id = ++this.#seq;
+    if (this.#dead) return Promise.reject(new Error(JSON.stringify([{ code: 'engine.failed', severity: 'error' }])));
     return new Promise((resolve, reject) => {
       this.#pending.set(id, { resolve, reject });
       this.#worker.postMessage({ ...msg, id });

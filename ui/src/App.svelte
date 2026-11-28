@@ -44,7 +44,8 @@
   const issues = $derived([...store.loadIssues, ...(report?.issues ?? [])]);
   const alerts = $derived(toAlerts(issues, store.model));
   const blocked = $derived(issues.some((i) => i.severity === 'error'));
-  const canExport = $derived(!!stats && !blocked && store.status === 'ready');
+  // Pas d'export pendant un chargement ou un calcul : on exporte ce qu'on voit (AUD-008).
+  const canExport = $derived(!!stats && !blocked && store.status === 'ready' && !store.syncing && !store.computing);
   const modified = $derived(Object.keys(store.current).length > 0);
 
   const currentEntry = $derived(store.catalog.find((e) => e.id === store.modelId));
@@ -341,6 +342,12 @@
     onexportlib={exportLibrary}
     onimportlib={() => fileInput?.click()}
   />
+  {#if store.status === 'failed'}
+    <div class="banner" role="alert">
+      <span use:tip={store.engineError}>{t('engine.failed')}</span>
+      <button class="btn" type="button" onclick={() => store.restartEngine()}>{t('engine.restart')}</button>
+    </div>
+  {/if}
   {#if persist.failed || persist.setAside.length}
     <div class="banner" role="alert">
       <span>{persist.failed ? t('library.unsaved') : t('library.setAside')}</span>

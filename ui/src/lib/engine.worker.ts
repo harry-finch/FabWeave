@@ -33,8 +33,14 @@ ready.catch((e) => post({ kind: 'failed', error: String(e) }));
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 onmessage = async (ev: MessageEvent<Request>) => {
-  await ready;
   const req = ev.data;
+  try {
+    await ready;
+  } catch (err) {
+    // Moteur jamais chargé : chaque demande reçoit une réponse, rien n'attend.
+    post({ kind: req.kind === 'compute' ? 'frame-error' : 'result', id: req.id, ok: false, error: message(err) });
+    return;
+  }
   const e = engine!;
   try {
     if (req.kind === 'compute') {

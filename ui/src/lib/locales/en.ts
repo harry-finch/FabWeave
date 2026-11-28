@@ -72,6 +72,10 @@ const en: Shape<typeof fr> = {
     on: 'Yes',
     off: 'No',
   },
+  engine: {
+    failed: 'The computing engine stopped: pending requests were cancelled, nothing was exported.',
+    restart: 'Restart the engine',
+  },
   library: {
     export: 'Export my library',
     exportHint: 'One file with your own models and profiles, to keep or to open on another computer.',
@@ -577,6 +581,9 @@ const en: Shape<typeof fr> = {
     },
     export: {
       failed: 'Export failed.',
+    },
+    engine: {
+      failed: 'Computing engine stopped: restart it.',
     },
   },
   status: {

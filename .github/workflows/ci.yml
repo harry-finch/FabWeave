@@ -1,7 +1,7 @@
-# Contrôles à chaque push et pull request sur main (R-009, AUD-011) : tests
-# du workspace, Clippy sans avertissement, construction du WebAssembly et
-# contrôle de l'interface, depuis un clone propre. Les builds de bureau
-# (windows.yml, linux.yml, macOS) restent lancés à la main.
+# Contrôles à chaque push et pull request sur main (R-009, R-010) : tests du
+# workspace, Clippy sans avertissement, construction du WebAssembly, contrôle
+# et tests de l'interface (Playwright), depuis un clone propre. Les builds de
+# bureau (windows.yml, linux.yml, macOS) restent lancés à la main.
 name: Contrôles
 
 on:
@@ -58,4 +58,14 @@ jobs:
 
       - name: Contrôle de l'interface
         run: npm run check
+        working-directory: ui
+
+      # Tests de l'interface (R-010) : Chromium sans fenêtre, serveur de
+      # développement lancé par Playwright.
+      - name: Navigateur des tests
+        run: npx playwright install --with-deps chromium
+        working-directory: ui
+
+      - name: Tests de l'interface
+        run: npm run test:ui
         working-directory: ui
