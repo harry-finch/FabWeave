@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const watchCatalogue = (): Plugin => ({
   name: 'fabweave-watch-catalogue',
   configureServer(server) {
-    for (const dir of ['../models', '../profiles']) server.watcher.add(fileURLToPath(new URL(dir, import.meta.url)));
+    for (const dir of ['../models', '../motifs', '../profiles']) server.watcher.add(fileURLToPath(new URL(dir, import.meta.url)));
   },
 });
 

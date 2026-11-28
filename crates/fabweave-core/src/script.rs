@@ -340,6 +340,8 @@ pub struct ScriptEngine {
     engine: Engine,
     log: Rc<RefCell<Log>>,
     limits: Limits,
+    /// Forme à habiller (R-012) : `form` dans le script, absente sinon.
+    form: Option<Rc<crate::form::Form>>,
 }
 
 /// Script compilé d'un modèle (gardé tant que le modèle ne change pas).
@@ -627,6 +629,7 @@ impl ScriptEngine {
             },
         );
         crate::points::register(&mut engine, limits.max_points);
+        crate::form::register(&mut engine, limits.max_points);
         crate::curve::register(&mut engine);
         crate::drawing::register(&mut engine);
         crate::effects::register(&mut engine);
@@ -648,7 +651,13 @@ impl ScriptEngine {
             engine,
             log,
             limits,
+            form: None,
         }
+    }
+
+    /// Forme vue des scripts suivants (`form`), ou aucune.
+    pub fn set_form(&mut self, form: Option<Rc<crate::form::Form>>) {
+        self.form = form;
     }
 
     pub fn limits(&self) -> Limits {
@@ -664,6 +673,7 @@ impl ScriptEngine {
         s.push_constant("TAU", std::f64::consts::TAU);
         s.push("params", Dynamic::UNIT);
         s.push("printer", Dynamic::UNIT);
+        s.push("form", Dynamic::UNIT);
         s
     }
 
@@ -739,6 +749,10 @@ impl ScriptEngine {
         scope.push_constant("TAU", std::f64::consts::TAU);
         scope.push_constant("params", p);
         scope.push_constant("printer", m);
+        match &self.form {
+            Some(f) => scope.push_constant("form", crate::form::ScriptForm(f.clone())),
+            None => scope.push_constant("form", Dynamic::UNIT),
+        };
 
         let result = self
             .engine

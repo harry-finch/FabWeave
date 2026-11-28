@@ -1,0 +1,92 @@
+format = "fabweave.model"
+version = 1
+
+[meta]
+name = { fr = "Ondulations", en = "Ripples" }
+category = { fr = "Motifs", en = "Patterns" }
+description = { fr = "Habille une forme d'une paroi qui ondule vers l'intérieur et l'extérieur, en spirale continue ; d'un tour à l'autre l'onde se décale d'une demi-ondulation, et la paroi se tisse d'elle-même. Principe de la « Ripple Texture » de FullControl.", en = "Dresses a form in a wall rippling in and out, as one continuous spiral; from one turn to the next the wave shifts by half a ripple, and the wall weaves itself. Principle of FullControl's \"Ripple Texture\"." }
+author = "FabWeave, d'après FullControl (A. Gleadall)"
+tags = ["motif", "ondulations", "spirale", "fullcontrol"]
+source = "https://github.com/FullControlXYZ/fullcontrol/blob/master/models/ripple_texture.ipynb"
+license = "GPL-3.0"
+recommended_nozzle = [0.4, 0.5, 0.6]
+motif = true
+
+[params.ripples]
+type = "int"
+label = { fr = "Ondulations", en = "Ripples" }
+help = { fr = "Ondulations par tour (plus une demie, pour le décalage d'un tour à l'autre).", en = "Ripples per turn (plus a half, for the shift from one turn to the next)." }
+default = 40
+min = 6
+max = 120
+
+[params.depth]
+type = "float"
+label = { fr = "Profondeur", en = "Depth" }
+unit = "mm"
+help = { fr = "Écart de part et d'autre de la paroi de la forme.", en = "Offset on each side of the form's wall." }
+default = 1.2
+min = 0.2
+max = 4
+step = 0.1
+
+[params.width]
+type = "float"
+label = { fr = "Largeur", en = "Width" }
+unit = "×"
+help = { fr = "Largeur du boudin, en diamètres de buse.", en = "Bead width, in nozzle diameters." }
+default = 2
+min = 1.2
+max = 3
+step = 0.1
+
+[params.bottom]
+type = "bool"
+label = { fr = "Fond", en = "Bottom" }
+help = { fr = "Fond plein d'une couche, en anneaux, au contour de la forme.", en = "One solid ring layer at the form's outline." }
+default = true
+---
+// Spirale continue : t = tours écoulés, u = partie décimale de t (position le
+// long du contour), montée d'une couche par tour le long de la paroi. Décalage vers
+// l'extérieur : profondeur × sin(2π (N + ½) t) ; le ½ inverse l'onde d'un
+// tour à l'autre.
+
+let w = printer.nozzle_diameter * params.width;
+let h = printer.layer_height;
+let fh = printer.first_layer_height;
+let n = params.ripples + 0.5;
+let steps = 6;                                    // points par ondulation
+let depth = params.depth;
+
+let path = new_path();
+let z0 = fh;
+if params.bottom {
+    let edge = form.contour(fh, 360);
+    let fw = printer.nozzle_diameter * 1.125;
+    for ring in edge.fill_rings(fw, w / 2 + fw * 0.35) {
+        path.travel_to(ring);
+        path.print_points(ring, fw, fh);
+    }
+    z0 = fh + h;
+}
+// La spirale monte d'une hauteur de couche par tour le long de la paroi
+// (et non en Z) : sur une paroi penchée, les tours restent jointifs.
+let s0 = form.length_at(z0);
+let turns = floor((form.length_at(form.height) - s0) / h).to_int();
+let per_turn = (n * steps).to_int();
+let total = turns * per_turn;
+let ramp = 6.0;                                   // tours pour que l'onde naisse
+let first = form.at(0.0, z0, 0.0);
+path.travel_to(first[0], first[1], first[2]);
+path.note(#{ fr: "Départ de la spirale", en: "Spiral start" });
+for i in 1..=total {
+    let t = i / per_turn.to_float();
+    let u = t - floor(t);
+    let z = form.z_at_length(s0 + t * h);
+    let g = min(1.0, t / ramp);
+    let p = form.at(u, z, depth * g * sin(TAU * n * t));
+    path.print_to(p[0], p[1], p[2], w, if t < 1.0 && !params.bottom { fh } else { h });
+}
+path.note(#{ fr: "Fin", en: "End" });
+
+path

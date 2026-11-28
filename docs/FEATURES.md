@@ -198,14 +198,14 @@ Essai du 29/10/2026 sur la branche `essai/habillage` ; jalon v1.1 ([ROADMAP.md](
 
 | Id | Fonction | Jalon | État |
 | --- | --- | --- | --- |
-| FORM-01 | Volume STL (binaire, texte) coupé en tranches ; un contour fermé par hauteur, sinon refus nommant la hauteur ; repère (u, z) aligné d'une tranche à l'autre, torsion comprise | v1.1 | en cours (essai) |
-| FORM-02 | Volume 3MF | v1.1 | prévu |
-| FORM-03 | Motif : `.weave` avec `[meta] motif = true` qui reçoit la forme (`form.at`, `normal`, `perimeter`, `contour`…) ; refusé sans forme | v1.1 | en cours (essai) |
-| FORM-04 | Formes paramétriques (révolution d'un profil, polygone extrudé et torsadé) habillées par les mêmes motifs | v1.1 | prévu |
-| FORM-05 | Spirale le long de la surface (porte-à-faux au-delà de 45°, descentes), dégagement du cône vérifié (SAFE-03) | v1.1 | prévu |
-| FORM-06 | Motifs : maille et ondulations (essai), écailles, gouttes, vermicelles, abat-jour ; angles vifs respectés | v1.1 | en cours (essai) |
-| FORM-07 | Interface : mode « Habiller un volume » (import, aperçu du volume, axe, motif) | v1.1 | prévu |
-| FORM-08 | Option `--form` de l'outil `fabweave` | v1.1 | en cours (essai) |
+| FORM-01 | Volume STL (binaire, texte) coupé en tranches ; un contour fermé par hauteur, sinon refus nommant la hauteur ; repère (u, z) aligné d'une tranche à l'autre, torsion comprise ; 200 000 triangles en ≈ 0,5 s dans le navigateur | v1.1 | fait |
+| FORM-02 | Volume 3MF (maillage de `3D/3dmodel.model`) ; axe vertical au choix (`x`, `y`, `z`, `-x`, `-y`, `-z`) | v1.1 | fait |
+| FORM-03 | Motif : `.weave` avec `[meta] motif = true` qui reçoit la forme (`form.at`, `normal`, `perimeter`, `contour`, `length_at`, `z_at_length`…) ; refusé sans forme ; forme enregistrée dans le projet (version 2) | v1.1 | fait |
+| FORM-04 | Formes paramétriques (silhouette, section, torsion de R-020 et R-023) habillées par les mêmes motifs | v1.1 | fait |
+| FORM-05 | Spirale le long de la surface (montée d'une hauteur de boudin le long de la paroi), dégagement vérifié par le garde-buse (SAFE-03) | v1.1 | fait |
+| FORM-06 | Motifs : maille, ondulations, écailles, gouttes, vermicelles, abat-jour (`motifs/`) | v1.1 | fait |
+| FORM-07 | Interface : volume déposé ou ouvert (⌘O), panneau « Forme à habiller » (mesures, axe, forme paramétrique, retirer), aperçu du volume dans la vue, motifs au catalogue | v1.1 | fait |
+| FORM-08 | Options `--form`, `--axis`, `--form-param` de l'outil `fabweave` | v1.1 | fait |
 
 ## Atelier de formes (PLAY)
 

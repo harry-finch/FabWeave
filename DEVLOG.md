@@ -713,3 +713,16 @@ Noyau Hairline et figure `ripple-vase` repris tels quels de la page autonome dan
 ## 2026-11-28 — R-014 : serveur MCP
 
 `fabweave mcp` : JSON-RPC 2.0 sur stdio, un message par ligne, sans nouvelle dépendance ; `initialize`, `ping`, `tools/list`, `tools/call`, notifications ignorées, méthode inconnue → `-32601`. Sept outils : `list_catalog`, `list_profiles`, `read_spec`, `read_model`, `check_model`, `render_preview` (PNG de `image::thumbnail`, contenu image MCP), `export_gcode` (écriture atomique, refus en erreur). `build.rs` intègre catalogue, profils, WEAVE_FORMAT et prompt au binaire. Test : une session complète (succès et erreurs) ; image regardée (« Forme libre », pétales et torsion lisibles). Documentation `docs/MCP.md`. **Non vérifié** : branchement réel dans Claude Desktop ou Claude Code (A-033).
+
+
+## 2026-11-28 — R-012 : habiller un volume (v1.1)
+
+**Décision** : ADR-0010 (acceptée, sur la base de l'essai du 29/10) : motif = `.weave` avec `[meta] motif = true` qui reçoit `form` ; forme importée ou paramétrique ; suivi de la surface ; forme dans le projet (version 2).
+
+**Moteur.** `form.rs` repris de `essai/habillage`, étendu : 3MF (`read_zip_entry`, maillage de `3D/3dmodel.model`), axe vertical, formes paramétriques (`ParamForm` : silhouette, section, torsion), longueur le long de la paroi (`length_at`, `z_at_length`), `FormSource` (maillage en base64 et axe, ou paramétrique) enregistrée dans le projet ; index des sommets en table de hachage (ordre de lecture gardé). Poste de travail : `set_form`, `set_form_built`, `form_missing`. Outil : `--form`, `--axis`, `--form-param`.
+
+**Motifs.** `motifs/` : maille et ondulations (essai, passés au suivi de la surface), écailles, vermicelles, gouttes, abat-jour (nouveaux). La maille heurtait (garde-buse) sur des arêtes vives torsadées : ses tours voisins ne tombent plus en face au-delà d'un pas de 0,9 mm ; pas par défaut ramené à 0,8 mm, aide qui le dit.
+
+**Interface.** Volume STL ou 3MF déposé ou ouvert (⌘O, dialogue du bureau), panneau « Forme à habiller » (nom, encombrement, durée du tranchage, pente, axe, forme paramétrique avec éditeur de courbe, retirer), aperçu du volume en traits fins dans la vue, motifs au catalogue (rubrique Motifs), forme rouverte avec le projet.
+
+**Vérification.** Tests : six motifs × quatre familles (hexagone, pentagone torsadé, révolution, pétales torsadés) sans message bloquant, G-code déterministe, G-code d'un motif rouvert avec sa forme (même G-code), refus nommant la hauteur, 3MF et axe, forme paramétrique et longueur de paroi ; Playwright : volume déposé et habillé, 200 000 triangles lus et tranchés en 458 ms dans le navigateur (critère : 1 s) ; capture regardée (volume organique en ondulations). **Non vérifié** : impressions (une par famille), fichiers réels d'utilisateurs.

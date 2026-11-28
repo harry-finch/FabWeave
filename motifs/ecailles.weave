@@ -1,0 +1,98 @@
+format = "fabweave.model"
+version = 1
+
+[meta]
+name = { fr = "Écailles", en = "Scales" }
+category = { fr = "Motifs", en = "Patterns" }
+description = { fr = "Habille une forme d'écailles en quinconce : chaque rangée sort la paroi en arcs qui recouvrent la suivante, décalée d'une demi-écaille. Spirale continue qui suit la paroi.", en = "Dresses a form in staggered scales: each row pushes the wall out in arcs that overlap the next, shifted by half a scale. Continuous spiral following the wall." }
+author = "FabWeave"
+tags = ["motif", "écailles", "spirale"]
+license = "GPL-3.0-or-later"
+recommended_nozzle = [0.4, 0.6]
+motif = true
+
+[params.count]
+type = "int"
+label = { fr = "Écailles/tour", en = "Scales/turn" }
+default = 18
+min = 6
+max = 60
+
+[params.scale_height]
+type = "float"
+label = { fr = "Haut. écaille", en = "Scale height" }
+unit = "mm"
+default = 8
+min = 3
+max = 30
+step = 0.5
+
+[params.depth]
+type = "float"
+label = { fr = "Relief", en = "Relief" }
+unit = "mm"
+default = 1.5
+min = 0.3
+max = 4
+step = 0.1
+
+[params.width]
+type = "float"
+label = { fr = "Largeur", en = "Width" }
+unit = "×"
+help = { fr = "Largeur du boudin, en diamètres de buse.", en = "Bead width, in nozzle diameters." }
+advanced = true
+default = 1.8
+min = 1.2
+max = 3
+step = 0.1
+
+[params.bottom]
+type = "bool"
+label = { fr = "Fond", en = "Bottom" }
+help = { fr = "Fond plein d'une couche, en anneaux, au contour de la forme.", en = "One solid ring layer at the form's outline." }
+default = true
+---
+// Écailles : dans chaque rangée (hauteur `scale_height` le long de la
+// paroi), la paroi sort d'un arc qui culmine au bas de l'écaille ; une rangée
+// sur deux est décalée d'une demi-écaille.
+
+let w = printer.nozzle_diameter * params.width;
+let h = printer.layer_height;
+let fh = printer.first_layer_height;
+let fw = printer.nozzle_diameter * 1.125;
+
+let path = new_path();
+let z0 = fh;
+if params.bottom {
+    let edge = form.contour(fh, 360);
+    for ring in edge.fill_rings(fw, w / 2 + fw * 0.35) {
+        path.travel_to(ring);
+        path.print_points(ring, fw, fh);
+    }
+    z0 = fh + h;
+}
+// La spirale monte d'une hauteur de couche par tour le long de la paroi
+// (et non en Z) : sur une paroi penchée, les tours restent jointifs.
+let s0 = form.length_at(z0);
+let s1 = form.length_at(form.height - h / 2);
+let per_turn = params.count * 12;
+let turns = floor((s1 - s0) / h).to_int();
+let first = form.at(0.0, z0, 0.0);
+path.travel_to(first[0], first[1], first[2]);
+path.note(#{ fr: "Départ de la spirale", en: "Spiral start" });
+for i in 1..=turns * per_turn {
+    let t = i / per_turn.to_float();
+    let u = t - floor(t);
+    let s = s0 + t * h;
+    let z = form.z_at_length(s);
+    let row = floor((s - s0) / params.scale_height);
+    let q = (s - s0) / params.scale_height - row;          // 0 en bas de la rangée, 1 en haut
+    let phase = u * params.count + 0.5 * (row % 2);
+    let across = phase - floor(phase);                      // 0 à 1 dans l'écaille
+    let arc = sqrt(max(0.0, 1.0 - (2 * across - 1) * (2 * across - 1)));
+    let g = min(1.0, (s - s0) / 3.0);
+    let p = form.at(u, z, params.depth * g * arc * (1.0 - q));
+    path.print_to(p[0], p[1], p[2], w, h);
+}
+path

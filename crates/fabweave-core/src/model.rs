@@ -75,6 +75,11 @@ pub struct Meta {
     /// bornes fixes (ADR-0007).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub calibration: bool,
+    /// Motif (R-012) : le script habille la forme importée ou paramétrique
+    /// (`form`) au lieu de construire la sienne ; sans forme, le calcul est
+    /// refusé (`form.missing`).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub motif: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
@@ -221,6 +226,8 @@ struct RawMeta {
     recommended_adhesion: Option<RecommendedAdhesion>,
     #[serde(default)]
     calibration: bool,
+    #[serde(default)]
+    motif: bool,
 }
 
 #[derive(Deserialize)]
@@ -374,6 +381,7 @@ pub fn parse(source: &str) -> Result<Model, Vec<Issue>> {
             recommended_nozzle: m.recommended_nozzle,
             recommended_adhesion: m.recommended_adhesion,
             calibration: m.calibration,
+            motif: m.motif,
         },
         params,
         script: source[s_start..].to_string(),

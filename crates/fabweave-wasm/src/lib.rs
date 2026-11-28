@@ -279,6 +279,72 @@ impl Engine {
         }
     }
 
+    /// Forme à habiller par un motif (R-012) : volume STL ou 3MF (octets) et
+    /// axe qui devient la verticale. JSON : `{ ok, form }` (mesures et
+    /// contours pour l'aperçu) ou `{ ok, issues }`.
+    pub fn set_form_mesh(&mut self, bytes: &[u8], axis: &str) -> String {
+        self.last = None;
+        self.bench.clear_form();
+        match fabweave_core::form::FormSource::mesh(bytes, axis) {
+            Ok((source, form)) => {
+                self.bench.set_form_built(source, form);
+                self.form_report("mesh")
+            }
+            Err(e) => issues_json(&[e]),
+        }
+    }
+
+    /// Forme d'un projet ou forme paramétrique (JSON de `FormSource`).
+    pub fn set_form_source(&mut self, source_json: &str) -> String {
+        match serde_json::from_str::<fabweave_core::form::FormSource>(source_json) {
+            Ok(s) => self.set_form(s),
+            Err(e) => issues_json(&[Issue::error("form.invalid_profile").detail(e.to_string())]),
+        }
+    }
+
+    pub fn clear_form(&mut self) {
+        self.last = None;
+        self.bench.clear_form();
+    }
+
+    fn set_form(&mut self, source: fabweave_core::form::FormSource) -> String {
+        self.last = None;
+        let kind = match &source {
+            fabweave_core::form::FormSource::Mesh { .. } => "mesh",
+            fabweave_core::form::FormSource::Param(_) => "param",
+        };
+        match self.bench.set_form(source) {
+            Ok(_) => self.form_report(kind),
+            Err(e) => issues_json(&[e]),
+        }
+    }
+
+    /// Mesures et contours de la forme chargée, pour l'interface.
+    fn form_report(&self, kind: &str) -> String {
+        match self.bench.form() {
+            Some(f) => {
+                // Contours tous les 5 mm (128 points) pour l'aperçu du volume.
+                let mut rings: Vec<f32> = Vec::new();
+                let (z0, z1) = f.z_range();
+                let n = ((z1 - z0) / 5.0).ceil().max(1.0) as usize;
+                for k in 0..=n {
+                    let z = z0 + (z1 - z0) * k as f64 / n as f64;
+                    for i in 0..=128 {
+                        let p = f.at(i as f64 / 128.0, z, 0.0);
+                        rings.extend([p[0] as f32, p[1] as f32, p[2] as f32]);
+                    }
+                }
+                json!({ "ok": true, "form": { "kind": kind, "height": f.height, "size": f.size, "max_overhang": f.max_overhang, "rings": rings, "ring_points": 129 } }).to_string()
+            }
+            None => issues_json(&[Issue::error("form.missing")]),
+        }
+    }
+
+    /// Source de la forme chargée (pour l'enregistrer), JSON ou `null`.
+    pub fn form_source(&self) -> String {
+        serde_json::to_string(&self.bench.form_source()).unwrap_or_else(|_| "null".into())
+    }
+
     /// Préparation de l'impression (buse, placement, adhésion ; JSON de
     /// `fabweave_core::setup::Setup`). JSON : `{ ok }` ou `{ ok, issues }`
     /// (la préparation précédente est alors gardée).

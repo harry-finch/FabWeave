@@ -1,0 +1,71 @@
+format = "fabweave.model"
+version = 1
+
+[meta]
+name = { fr = "Gouttes", en = "Drops" }
+category = { fr = "Motifs", en = "Patterns" }
+description = { fr = "Habille une forme de gouttes posées les unes sur les autres : la buse s'arrête et pousse une goutte, rangée après rangée, décalées d'une demi-goutte. Paroi ajourée, à imprimer lentement.", en = "Dresses a form in drops stacked on each other: the nozzle stops and pushes a drop, row after row, shifted by half a drop. Open wall, print slowly." }
+author = "FabWeave"
+tags = ["motif", "gouttes", "ajouré"]
+license = "GPL-3.0-or-later"
+recommended_nozzle = [0.4, 0.6]
+motif = true
+
+[params.drop]
+type = "float"
+label = { fr = "Ø goutte", en = "Drop Ø" }
+unit = "mm"
+default = 2.4
+min = 1.2
+max = 5
+step = 0.1
+
+[params.gap]
+type = "float"
+label = { fr = "Écart", en = "Gap" }
+unit = "%"
+help = { fr = "Écart entre deux gouttes d'une rangée, en part du diamètre (0 : jointives).", en = "Gap between two drops of a row, as a share of the diameter (0: touching)." }
+default = 10
+min = 0
+max = 100
+step = 5
+
+[params.bottom]
+type = "bool"
+label = { fr = "Fond", en = "Bottom" }
+help = { fr = "Fond plein d'une couche, en anneaux, au contour de la forme.", en = "One solid ring layer at the form's outline." }
+default = true
+---
+// Gouttes : rangées de gouttes le long de la paroi, chacune posée sur les
+// deux de la rangée du dessous (décalage d'une demi-goutte) ; une rangée
+// monte de 0,8 diamètre le long de la paroi.
+
+let d = params.drop;
+let fh = printer.first_layer_height;
+let fw = printer.nozzle_diameter * 1.125;
+let path = new_path();
+let z0 = fh;
+if params.bottom {
+    let edge = form.contour(fh, 360);
+    for ring in edge.fill_rings(fw, fw * 0.6) {
+        path.travel_to(ring);
+        path.print_points(ring, fw, fh);
+    }
+    z0 = fh + d * 0.4;
+}
+let vol = PI / 6 * d * d * d;
+let s0 = form.length_at(z0);
+let s1 = form.length_at(form.height - d / 2);
+let rows = floor((s1 - s0) / (0.8 * d)).to_int() + 1;
+for r in 0..rows {
+    let z = form.z_at_length(s0 + r * 0.8 * d);
+    let n = max(3, floor(form.perimeter(z) / (d * (1 + params.gap / 100)))).to_int();
+    for k in 0..n {
+        let u = (k + 0.5 * (r % 2)) / n;
+        let p = form.at(u, z, 0.0);
+        path.travel_to(p[0], p[1], p[2]);
+        path.blob(vol, max(0.4, vol / 6.0));
+    }
+    if r == 0 { path.note(#{ fr: "Première rangée de gouttes", en: "First row of drops" }); }
+}
+path

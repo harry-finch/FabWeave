@@ -28,6 +28,8 @@ pub struct Workbench {
     /// Textes chargés (modèle, imprimante, filament) et nom du projet.
     sources: [String; 3],
     name: String,
+    /// Forme à habiller par un motif (R-012) et d'où elle vient.
+    form: Option<(crate::form::FormSource, std::rc::Rc<crate::form::Form>)>,
 }
 
 /// Résultat d'un calcul.
@@ -59,6 +61,7 @@ impl Workbench {
             setup: Setup::default(),
             sources: Default::default(),
             name: String::new(),
+            form: None,
         }
     }
 
@@ -99,6 +102,43 @@ impl Workbench {
         &self.setup
     }
 
+    /// Forme à habiller (R-012) ; en cas d'échec, plus aucune.
+    pub fn set_form(
+        &mut self,
+        source: crate::form::FormSource,
+    ) -> Result<&crate::form::Form, Issue> {
+        self.clear_form();
+        let f = std::rc::Rc::new(source.build()?);
+        self.scripts.set_form(Some(f.clone()));
+        self.form = Some((source, f));
+        Ok(&self.form.as_ref().expect("forme").1)
+    }
+
+    /// Forme déjà lue (volume tranché depuis ses octets) et sa source.
+    pub fn set_form_built(
+        &mut self,
+        source: crate::form::FormSource,
+        form: crate::form::Form,
+    ) -> &crate::form::Form {
+        let f = std::rc::Rc::new(form);
+        self.scripts.set_form(Some(f.clone()));
+        self.form = Some((source, f));
+        &self.form.as_ref().expect("forme").1
+    }
+
+    pub fn clear_form(&mut self) {
+        self.form = None;
+        self.scripts.set_form(None);
+    }
+
+    pub fn form_source(&self) -> Option<&crate::form::FormSource> {
+        self.form.as_ref().map(|(s, _)| s)
+    }
+
+    pub fn form(&self) -> Option<&crate::form::Form> {
+        self.form.as_ref().map(|(_, f)| f.as_ref())
+    }
+
     /// Nom du projet, repris dans le projet embarqué.
     pub fn set_name(&mut self, name: &str) {
         self.name = name.to_string();
@@ -125,14 +165,9 @@ impl Workbench {
             })
             .collect();
         let [model, printer, filament] = &self.sources;
-        Some(Project::new(
-            &self.name,
-            model,
-            values,
-            printer,
-            filament,
-            &self.setup,
-        ))
+        let mut p = Project::new(&self.name, model, values, printer, filament, &self.setup);
+        p.form = self.form.as_ref().map(|(s, _)| s.clone());
+        Some(p)
     }
 
     pub fn model(&self) -> Option<&Model> {
@@ -213,6 +248,10 @@ impl Workbench {
         }
         let (m, c) = self.model.as_ref().expect("modèle chargé");
         let (printer, filament, nozzle_issues) = self.effective().expect("profils");
+        if m.meta.motif && self.form.is_none() {
+            ev.issues.push(Issue::error("form.missing"));
+            return ev;
+        }
         let (params, issues) = resolve(&m.params, values);
         ev.params = params;
         ev.issues = issues;

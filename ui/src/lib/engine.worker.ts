@@ -14,6 +14,9 @@ type Request =
   | { kind: 'setup'; id: number; setup: string }
   | { kind: 'gcode-3mf'; id: number; values: string }
   | { kind: 'name'; id: number; name: string }
+  | { kind: 'form-mesh'; id: number; bytes: Uint8Array; axis: string }
+  | { kind: 'form-source'; id: number; source: string }
+  | { kind: 'form-clear'; id: number }
   | { kind: 'project'; id: number; values: string }
   | { kind: 'read-project'; id: number; bytes: Uint8Array }
   | { kind: 'thumbnail'; id: number; model: string; printer: string; filament: string };
@@ -92,6 +95,17 @@ onmessage = async (ev: MessageEvent<Request>) => {
     } else if (req.kind === 'gcode-3mf') {
       const bytes = e.gcode_3mf(req.values);
       post({ kind: 'result', id: req.id, ok: true, value: bytes }, [bytes.buffer as ArrayBuffer]);
+    } else if (req.kind === 'form-mesh') {
+      // Durée de la lecture et du tranchage, montrée avec les mesures de la forme.
+      const t0 = performance.now();
+      const v = e.set_form_mesh(req.bytes, req.axis);
+      const ms = Math.round(performance.now() - t0);
+      post({ kind: 'result', id: req.id, ok: true, value: v.replace('"form":{', `"form":{"ms":${ms},`) });
+    } else if (req.kind === 'form-source') {
+      post({ kind: 'result', id: req.id, ok: true, value: e.set_form_source(req.source) });
+    } else if (req.kind === 'form-clear') {
+      e.clear_form();
+      post({ kind: 'result', id: req.id, ok: true, value: '' });
     } else if (req.kind === 'name') {
       e.set_name(req.name);
       post({ kind: 'result', id: req.id, ok: true, value: '' });

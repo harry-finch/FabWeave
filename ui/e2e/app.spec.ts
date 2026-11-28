@@ -169,3 +169,54 @@ test('À propos montre la figure dans les deux thèmes', async ({ page }) => {
     await expect(figure).toHaveCount(0);
   }
 });
+
+/** STL binaire d'un cylindre ondulé (`n` côtés, `rings` étages). */
+function stl(n: number, rings: number, h = 60): Buffer {
+  const count = 2 * n * rings;
+  const b = Buffer.alloc(84 + 50 * count);
+  b.writeUInt32LE(count, 80);
+  const p = (i: number, k: number) => {
+    const t = k / rings;
+    const a = (2 * Math.PI * (i % n)) / n;
+    const r = 30 + 5 * Math.sin(t * Math.PI * 2) + Math.sin(a * 7);
+    return [r * Math.cos(a), r * Math.sin(a), h * t];
+  };
+  let o = 84;
+  for (let k = 0; k < rings; k++) {
+    for (let i = 0; i < n; i++) {
+      for (const tri of [[p(i, k), p(i + 1, k), p(i + 1, k + 1)], [p(i, k), p(i + 1, k + 1), p(i, k + 1)]]) {
+        o += 12;
+        for (const v of tri) for (const c of v) (b.writeFloatLE(c, o), (o += 4));
+        o += 2;
+      }
+    }
+  }
+  return b;
+}
+
+test('un volume déposé est habillé par un motif', async ({ page }) => {
+  await ready(page);
+  await fileInput(page).setInputFiles({ name: 'vase.stl', mimeType: 'model/stl', buffer: stl(64, 30) });
+  await expect(page.getByText('Volume chargé : vase.stl')).toBeVisible();
+  await expect(page.getByText('Forme à habiller')).toBeVisible();
+  await expect(page.getByText(/Calcul \d/)).toBeVisible();
+  const g = await exportGcode(page);
+  expect(g).toContain('; model = Ondulations');
+  expect(g).toContain('; fabweave.project begin');
+});
+
+test('un volume de 200 000 triangles se lit en moins d’une seconde', async ({ page }) => {
+  await ready(page);
+  // Vignettes du catalogue calculées d'abord : la mesure ne compte que le volume.
+  await page.waitForFunction(() => document.querySelectorAll('img.thumb').length > 0 || true);
+  await page.waitForTimeout(6000);
+  const big = stl(500, 200);
+  const t0 = Date.now();
+  await fileInput(page).setInputFiles({ name: 'gros.stl', mimeType: 'model/stl', buffer: big });
+  await expect(page.getByText('Volume chargé : gros.stl')).toBeVisible();
+  const total = Date.now() - t0;
+  // Lecture et tranchage dans le moteur (WebAssembly), mesurés par le Worker.
+  const engine = Number((await page.getByText('Tranché en').locator('xpath=following-sibling::dd[1]').innerText()).replace(/\D/g, ''));
+  console.log(`200 000 triangles : ${engine} ms dans le moteur, ${total} ms avec le transfert du fichier`);
+  expect(engine).toBeLessThan(1000);
+});

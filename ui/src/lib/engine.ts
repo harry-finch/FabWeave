@@ -144,6 +144,20 @@ export class EngineClient {
     return this.#call<Uint8Array>({ kind: 'gcode-3mf', values });
   }
 
+  /** Forme d'un motif (R-012) : volume STL ou 3MF et axe vertical ; réponse `{ ok, form | issues }`. */
+  setFormMesh(bytes: Uint8Array, axis: string): Promise<string> {
+    return this.#call({ kind: 'form-mesh', bytes, axis });
+  }
+
+  /** Forme d'un projet ou paramétrique (JSON de `FormSource`). */
+  setFormSource(source: string): Promise<string> {
+    return this.#call({ kind: 'form-source', source });
+  }
+
+  clearForm(): Promise<string> {
+    return this.#call({ kind: 'form-clear' });
+  }
+
   /** Nom du projet, repris dans le projet embarqué au G-code. */
   setName(name: string): Promise<string> {
     return this.#call({ kind: 'name', name });

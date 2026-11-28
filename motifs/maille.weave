@@ -1,0 +1,175 @@
+format = "fabweave.model"
+version = 1
+
+[meta]
+name = { fr = "Maille", en = "Stitches" }
+category = { fr = "Motifs", en = "Patterns" }
+description = { fr = "Habille une forme d'une paroi maillée, en une seule spirale : chaque tour ondule et ne touche le précédent qu'aux nœuds, en quinconce. Fond plein en anneaux, bord plein en haut. Même maille que la lampe à coussins.", en = "Dresses a form in a stitched wall, as one spiral: each turn waves and only touches the previous one at the nodes, staggered. Solid ring bottom, solid rim on top. Same stitches as the pillow lamp." }
+author = "FabWeave"
+tags = ["motif", "maille", "spirale"]
+recommended_nozzle = [0.4, 0.5, 0.6]
+motif = true
+
+[params.pitch]
+type = "float"
+label = { fr = "Pas", en = "Pitch" }
+unit = "mm"
+help = { fr = "Montée par tour : la hauteur des mailles. Égal à la hauteur de couche, la paroi est pleine. Sur une forme torsadée à arêtes vives ou à creux marqués, au-delà de 0,8 mm, les tours voisins ne tombent plus en face et le garde-buse peut refuser le parcours.", en = "Rise per turn: the height of the stitches. Equal to the layer height, the wall is solid. On a twisted form with sharp edges or deep valleys, beyond 0.8 mm, neighbouring turns no longer line up and the nozzle guard may refuse the path." }
+default = 0.8
+min = 0.2
+max = 4
+step = 0.1
+
+[params.stitch]
+type = "float"
+label = { fr = "Maille", en = "Stitch" }
+unit = "mm"
+help = { fr = "Longueur d'une maille le long d'un tour : d'un nœud au suivant.", en = "Length of one stitch along a turn: from one node to the next." }
+default = 4.5
+min = 2
+max = 12
+step = 0.1
+
+[params.bottom]
+type = "bool"
+label = { fr = "Fond", en = "Bottom" }
+help = { fr = "Fond plein d'une couche, en anneaux, au contour de la forme.", en = "One solid ring layer at the form's outline." }
+default = true
+
+[params.speed]
+type = "float"
+label = { fr = "Vitesse", en = "Speed" }
+unit = "mm/s"
+help = { fr = "Vitesse dans les mailles, ventilateur à fond.", en = "Speed in the stitches, full fan." }
+default = 12
+min = 3
+max = 40
+step = 0.5
+---
+// La spirale monte de `st` par tour ; à la hauteur zs, la buse est décalée
+// de −A·c vers le bas (vers le tour précédent quand c > 0). Un tour compte un
+// nombre impair de demi-ondes : deux tours voisins sont en opposition et se
+// touchent aux nœuds (écart = hauteur de couche). La position u le long du
+// contour (0 à 1) suit la forme d'une hauteur à l'autre, torsion comprise.
+
+let w = printer.nozzle_diameter * 1.2;
+let h = printer.layer_height;
+let fh = printer.first_layer_height;
+let lambda = params.stitch / 2;
+let pitch = max(params.pitch, h);
+let npw = 5;
+let kc = 1.6;
+let tkc = tanh(kc);
+
+if form.max_overhang > 45 {
+    warn(#{ fr: `Paroi penchée jusqu'à ${round(form.max_overhang).to_int()}° de la verticale : au-delà de 45°, les tours ne se touchent plus.`, en: `Wall leaning up to ${round(form.max_overhang).to_int()}° from vertical: beyond 45°, the turns no longer touch.` });
+}
+
+let path = new_path();
+let z0 = fh;
+if params.bottom {
+    let edge = form.contour(fh, 360);
+    path.travel_to(edge);
+    path.print_points(edge, w, fh);
+    for ring in edge.fill_rings(w * 0.9, w * 0.8) {
+        path.travel_to(ring);
+        path.print_points(ring, w * 0.9, fh);
+    }
+    z0 = fh + h;
+}
+// Hauteurs comptées le long de la paroi (et non en Z) : sur une paroi
+// penchée, les tours restent jointifs.
+let s0 = form.length_at(z0);
+let s_end = form.length_at(form.height - h);
+let ramp = 3 * pitch;
+
+let cu = [];
+let cc = [];
+for q in 1..=npw {
+    let u = q / npw.to_float();
+    cu.push(u);
+    cc.push(tanh(kc * cos(PI * u)) / tkc);
+}
+
+let widths = [];
+let hw = max(3.0, 2 * floor(form.perimeter(z0) / lambda / 2) + 1).to_int();
+for k in 0..hw { widths.push(1.0 / hw); }
+let parity = 0;
+let zs = s0;
+let a_prev = 0.0;
+let p_prev = form.perimeter(z0);
+let fan_on = false;
+let done = false;
+let first = form.at(0.0, z0, 0.0);
+path.travel_to(first[0], first[1], first[2]);
+path.note(#{ fr: "Départ de la spirale", en: "Spiral start" });
+
+while !done {
+    let g = clamp(min(zs - s0, s_end - zs) / ramp, 0.0, 1.0);
+    g = g * g * (3 - 2 * g);
+    let amp = g * (pitch - h) / 2;
+    let st = h + 2 * amp;
+    let per = form.perimeter(form.z_at_length(zs));
+    let target = lambda / per;
+    let grow = per >= p_prev;
+    p_prev = per;
+    for it in 0..8 {
+        let nw = widths.len();
+        if grow {
+            let bi = 0;
+            let bs = 0.0;
+            for k in 0..nw - 1 {
+                let q = widths[k] + widths[k + 1];
+                if q > bs { bs = q; bi = k; }
+            }
+            if bs <= 2.8 * target { break; }
+            widths[bi] = bs / 4;
+            widths[bi + 1] = bs / 4;
+            widths.insert(bi + 1, bs / 4);
+            widths.insert(bi + 1, bs / 4);
+        } else {
+            if nw < 7 { break; }
+            let si = 0;
+            let ss = 1000.0;
+            for k in 0..nw - 3 {
+                let q = widths[k] + widths[k + 1] + widths[k + 2] + widths[k + 3];
+                if q < ss { ss = q; si = k; }
+            }
+            if ss >= 2.4 * target { break; }
+            widths[si] = ss / 2;
+            widths[si + 1] = ss / 2;
+            widths.remove(si + 2);
+            widths.remove(si + 2);
+        }
+    }
+
+    let u0 = 0.0;
+    let sign = if parity == 0 { 1.0 } else { -1.0 };
+    let da = amp - a_prev;
+    for k in 0..widths.len() {
+        let wk = widths[k];
+        for q in 0..npw {
+            let u = u0 + wk * cu[q];
+            let sz = zs + st * u;
+            if sz > s_end { done = true; break; }
+            let p = form.at(u, form.z_at_length(sz - (a_prev + da * u) * sign * cc[q]), 0.0);
+            path.print_to(p[0], p[1], p[2], w, if p[2] < fh + h / 2 { fh } else { h });
+        }
+        if done { break; }
+        u0 += wk;
+        sign = -sign;
+        if !fan_on && zs > s0 + h {
+            path.set_fan(100);
+            path.set_speed(params.speed);
+            fan_on = true;
+        }
+    }
+    if !done {
+        zs += st;
+        a_prev = amp;
+        parity = (parity + widths.len()) % 2;
+    }
+}
+path.note(#{ fr: "Bord : fin de la spirale", en: "Rim: end of the spiral" });
+
+path

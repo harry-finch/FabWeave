@@ -476,7 +476,23 @@ L'export propose alors aussi le **paquet `.gcode.3mf`** (CLI : sortie en `.gcode
 
 Un projet (`.fabweave.json`) recopie tout ce qu'il faut pour rouvrir une préparation : `{ "format": "fabweave.project", "version": 1, "name", "model" (source du .weave), "values" (tous les paramètres), "printer", "filament" (TOML), "setup" (buse, placement, adhésion) }`. Il est aussi embarqué à la fin de chaque G-code (bloc `; fabweave.project begin` … `; fabweave.project end`, JSON en deflate puis base64) et rangé à part dans le paquet `.gcode.3mf` (`Metadata/fabweave_project.json`). Décision : [ADR-0009](adr/0009-projet-fabweave-json-embarque-dans-le-g-code.md).
 
-## 8. Modèle de référence
+## 8. Motifs : habiller un volume
+
+Un **motif** est un modèle qui habille une forme au lieu de construire la sienne (R-012, [ADR-0010](adr/0010-habiller-un-volume-formes-et-motifs.md)) : `[meta] motif = true`. La forme vient de l'utilisateur : volume STL ou 3MF (un seul contour fermé par hauteur ; axe vertical au choix), ou forme paramétrique (silhouette, section, torsion). Sans forme, le calcul est refusé (`form.missing`). Motifs livrés : [motifs/](../motifs/).
+
+Le script reçoit `form` :
+
+| Fonction | Rôle |
+| --- | --- |
+| `form.at(u, z, dn)` | Point `[x, y, z]` de la paroi à la position `u` (0 à 1 le long du contour, même méridien à toutes les hauteurs) et à la hauteur `z`, décalé de `dn` mm vers l'extérieur. |
+| `form.normal(u, z)` | Normale horizontale sortante `[nx, ny]`. |
+| `form.perimeter(z)`, `form.contour(z, n)` | Périmètre ; contour fermé de `n` points (pour un fond : `.fill_rings(…)`). |
+| `form.length_at(z)`, `form.z_at_length(s)` | Longueur parcourue le long de la paroi jusqu'à `z`, et l'inverse : pour monter d'une hauteur de boudin par tour **le long de la surface** (`z = form.z_at_length(s0 + t * h)`), une paroi penchée garde des tours jointifs. |
+| `form.height`, `form.z_min`, `form.z_max`, `form.size_x`, `form.size_y`, `form.max_overhang` | Mesures ; `max_overhang` : pente la plus forte, en degrés depuis la verticale. |
+
+Erreurs : `form.missing`, `form.several_contours` et `form.open_contour` (hauteur dans `value`), `form.too_flat`, `form.too_many_triangles` (500 000 au plus), `form.invalid_stl`, `form.invalid_3mf`, `form.invalid_axis`, `form.invalid_profile`. La forme est enregistrée dans le projet (version 2) et le G-code embarqué. Outil `fabweave` : `--form volume.stl --axis z` ou `--form-param '{"profile":[[30,0],[40,80]],"section":"petal","sides":8,"depth":0.15,"twist":45}'`.
+
+## 9. Modèle de référence
 
 [models/vases/ripple_vase.weave](../models/vases/ripple_vase.weave) : port du « Ripple Texture Demo » de FullControl, commenté ; il montre un en-tête complet (textes par langue, infobulles, paramètres avancés, `choice`) et un script typique (spirale continue, première couche renforcée, vitesse réduite au premier tour, fond plein par `fill_lines` raccordé à la spirale sans couture).
 

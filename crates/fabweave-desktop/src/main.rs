@@ -58,7 +58,7 @@ async fn pick_open(app: AppHandle) -> Option<String> {
         .file()
         .add_filter(
             "FabWeave",
-            &["json", "gcode", "3mf", "weave", "toml", "ini"],
+            &["json", "gcode", "3mf", "stl", "weave", "toml", "ini"],
         )
         .blocking_pick_file()
         .and_then(|p| p.into_path().ok())

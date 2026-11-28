@@ -19,6 +19,11 @@ export const MODEL_FILES: SourceFile[] = raw(
   import.meta.glob('../../../models/**/*.weave', { query: '?raw', import: 'default', eager: true }),
 ).map((f) => ({ id: id(f.path, '.weave'), text: f.text }));
 
+/** Motifs (R-012) : modèles qui habillent une forme importée ou paramétrique (`motifs/`). */
+export const MOTIF_FILES: SourceFile[] = raw(
+  import.meta.glob('../../../motifs/*.weave', { query: '?raw', import: 'default', eager: true }),
+).map((f) => ({ id: 'motifs/' + f.path.replace(/^.*\//, '').replace('.weave', ''), text: f.text }));
+
 export const PRINTER_FILES: SourceFile[] = raw(
   import.meta.glob('../../../profiles/printers/*.toml', { query: '?raw', import: 'default', eager: true }),
 ).map((f) => ({ id: id(f.path, '.toml').replace('printers/', ''), text: f.text }));

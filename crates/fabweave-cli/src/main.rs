@@ -44,6 +44,9 @@ options :
   --at <x>,<y>              centre de la pièce sur le plateau (mm)
   --brim <mm>               bordure de cette largeur
   --raft <couches>          radeau de ce nombre de couches
+  --form <volume.stl|.3mf>  forme à habiller par un motif (R-012)
+  --axis <x|y|z|-x|-y|-z>   axe du volume qui devient la verticale (défaut : z)
+  --form-param <json>       forme paramétrique : {\"profile\":[[r,z],…],\"section\":\"petal\",\"sides\":8,\"depth\":0.2,\"twist\":45}
   -o <sortie>               export : .gcode, ou .gcode.3mf (paquet Bambu Lab) ; un fichier
                             existant est remplacé d'un coup, jamais laissé à moitié écrit
   --json                    sortie JSON
@@ -84,6 +87,10 @@ struct Args {
     output: Option<String>,
     values: Map<String, Value>,
     json: bool,
+    /// Forme d'un motif (R-012) : fichier STL ou 3MF et son axe vertical, ou forme paramétrique (JSON).
+    form: Option<String>,
+    axis: Option<String>,
+    form_param: Option<String>,
     setup: fabweave_core::setup::Setup,
 }
 
@@ -101,6 +108,9 @@ fn parse_args() -> Result<Args, String> {
         output: None,
         values: Map::new(),
         json: false,
+        form: None,
+        axis: None,
+        form_param: None,
         setup: Default::default(),
     };
     let number = |name: &str, v: &str| {
@@ -115,6 +125,9 @@ fn parse_args() -> Result<Args, String> {
             "--filament" => a.filament = Some(value("--filament")?),
             "-o" | "--output" => a.output = Some(value("-o")?),
             "--json" => a.json = true,
+            "--form" => a.form = Some(value("--form")?),
+            "--axis" => a.axis = Some(value("--axis")?),
+            "--form-param" => a.form_param = Some(value("--form-param")?),
             "--nozzle" => a.setup.nozzle.diameter = Some(number("--nozzle", &value("--nozzle")?)?),
             "--high-flow" => a.setup.nozzle.high_flow = Some(true),
             "--rotate" => a.setup.placement.rotation = number("--rotate", &value("--rotate")?)?,
@@ -209,6 +222,11 @@ fn hint(code: &str) -> &'static str {
         "model.calibration_only" => "réglage d'essai : ajouter calibration = true dans [meta]",
         "model.calibration" => "modèle d'étalonnage : il change température ou rétraction",
         "gcode.pause_missing" => "le profil d'imprimante n'a pas de gabarit [gcode] pause",
+        "form.missing" => "motif : donner une forme (--form volume.stl ou --form-param)",
+        "form.several_contours" => "plusieurs contours à cette hauteur (anse, branche, îles)",
+        "form.open_contour" => "maillage ouvert : contour non fermé à cette hauteur",
+        "form.invalid_stl" => "fichier STL illisible",
+        "form.invalid_3mf" => "fichier 3MF illisible",
         "copies.too_close" => "copies trop proches : la tête heurterait la copie déjà imprimée",
         "copies.too_tall" => "pièce trop haute pour être copiée pièce par pièce (portique)",
         "nozzle.custom" => "buse hors des buses du profil : hauteurs de couche interpolées",
@@ -307,6 +325,35 @@ fn run() -> Result<bool, String> {
         .map_err(|e| fail_load("profil imprimante", e))?;
     w.set_filament(filament.as_deref().unwrap_or(PLA))
         .map_err(|e| fail_load("profil filament", e))?;
+    // Forme à habiller par un motif (R-012) : volume STL ou 3MF, ou forme
+    // paramétrique (JSON : profile, section, sides, depth, twist).
+    let form = match (&a.form, &a.form_param) {
+        (Some(path), _) => {
+            let bytes = std::fs::read(path).map_err(|e| format!("{path} : {e}"))?;
+            Some(fabweave_core::form::FormSource::Mesh {
+                data: fabweave_core::image::base64(&bytes),
+                axis: a.axis.clone().unwrap_or_default(),
+            })
+        }
+        (None, Some(json)) => Some(fabweave_core::form::FormSource::Param(
+            serde_json::from_str(json).map_err(|e| format!("--form-param : {e}"))?,
+        )),
+        _ => None,
+    };
+    if let Some(source) = form {
+        let f = w
+            .set_form(source)
+            .map_err(|e| format!("forme refusée\n{}", describe(&e)))?;
+        if !a.json {
+            println!(
+                "forme {} × {} × {:.1} mm, pente max {:.0}° depuis la verticale",
+                f.size[0].round(),
+                f.size[1].round(),
+                f.height,
+                f.max_overhang
+            );
+        }
+    }
     w.set_setup(a.setup.clone()).map_err(|e| {
         let lines: Vec<String> = e.iter().map(describe).collect();
         format!(

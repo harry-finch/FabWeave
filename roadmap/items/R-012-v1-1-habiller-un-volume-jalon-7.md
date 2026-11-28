@@ -2,10 +2,10 @@
 id: R-012
 titre: "v1.1 — Habiller un volume (jalon 7)"
 resume: "Importer un volume 3D (STL, 3MF) et l'habiller d'un motif du catalogue imprimé en une spirale continue."
-statut: specifiee
+statut: a-tester
 jalon: v1.1
 cree: 2026-10-29
-maj: 2026-11-17
+maj: 2026-11-28
 livree:
 ---
 ## But

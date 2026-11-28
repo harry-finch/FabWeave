@@ -23,7 +23,7 @@
 import { EngineClient } from './engine';
 import { desktop, type FolderFile } from './desktop';
 import { hasStrings, readList, readObject, remove, write } from './storage.svelte';
-import { FILAMENT_FILES, MODEL_FILES, PRINTER_FILES } from './catalog';
+import { FILAMENT_FILES, MODEL_FILES, MOTIF_FILES, PRINTER_FILES } from './catalog';
 import { storageKey } from './app';
 import { renderThumb } from './thumbs';
 import { theme } from './theme.svelte';
@@ -32,6 +32,8 @@ import type {
   Adhesion,
   AnyProfile,
   FilamentProfile,
+  FormInfo,
+  ParamForm,
   FrameData,
   ImportedItem,
   ImportReport,
@@ -217,6 +219,16 @@ class Store {
   recent = $state<Recent[]>(desktop ? readRecent() : []);
   projectPath = $state<string | null>(null);
 
+  /** Forme habillée par un motif (R-012) : mesures, nom, axe, messages. */
+  form = $state.raw<FormInfo | null>(null);
+  formName = $state('');
+  formAxis = $state('z');
+  formIssues = $state<Issue[]>([]);
+  /** Forme demandée au moteur, et sa révision (chargée par `#syncOnce`). */
+  #formReq: { kind: 'mesh'; bytes: Uint8Array; axis: string } | { kind: 'source'; json: string } | null = null;
+  #formRev = 0;
+  #formLoaded = 0;
+
   frame = $state.raw<FrameData | null>(null);
   computing = $state(false);
   /** Calcul au relâchement : le geste en cours ne recalcule plus. */
@@ -312,6 +324,7 @@ class Store {
     const [models] = await Promise.all([
       Promise.all([
         ...MODEL_FILES.map(async (f) => ({ ...(await read(f.id, f.text)), source: 'builtin' as const, text: f.text })),
+        ...MOTIF_FILES.map(async (f) => ({ ...(await read(f.id, f.text)), source: 'builtin' as const, text: f.text })),
         ...this.#userFiles.map(async (f) => ({ ...(await read(f.id, f.text)), source: 'user' as const, file: f.file, text: f.text })),
         ...folder.map(async (f) => ({ ...(await read(folderId(f.path), f.text)), source: 'folder' as const, file: f.path, text: f.text })),
       ]),
@@ -369,11 +382,45 @@ class Store {
     return this.#syncChain;
   }
 
+  /** Forme d'un motif : volume STL ou 3MF déposé, et son axe vertical. */
+  async setFormFile(name: string, bytes: Uint8Array, axis = 'z') {
+    this.#formReq = { kind: 'mesh', bytes, axis };
+    this.formName = name;
+    this.formAxis = axis;
+    this.#formRev++;
+    await this.#sync();
+    return this.form;
+  }
+
+  /** Change l'axe vertical du volume chargé. */
+  async setFormAxis(axis: string) {
+    const r = this.#formReq;
+    if (r?.kind !== 'mesh') return;
+    await this.setFormFile(this.formName, r.bytes, axis);
+  }
+
+  /** Forme paramétrique (silhouette, section, torsion). */
+  async setFormParam(p: ParamForm, name = '') {
+    this.#formReq = { kind: 'source', json: JSON.stringify({ type: 'param', ...p }) };
+    this.formName = name;
+    this.#formRev++;
+    await this.#sync();
+    return this.form;
+  }
+
+  async clearForm() {
+    this.#formReq = null;
+    this.formName = '';
+    this.#formRev++;
+    await this.#sync();
+  }
+
   /** Relance le moteur après une panne ; tout est rechargé. */
   restartEngine() {
     this.status = 'loading';
     this.engineError = '';
     this.#loaded = { model: '', printer: '', filament: '', setup: '', name: '' };
+    this.#formLoaded = -1;
     this.engine.restart();
   }
 
@@ -418,6 +465,21 @@ class Store {
       // Un profil dont le chargement échoue garde ses messages jusqu'au suivant.
       const kept = todo.length ? [] : this.loadIssues.filter((i) => !this.#setupIssues.includes(i) && i.code !== 'profile.not_found');
       this.loadIssues = [...kept, ...issues, ...this.#setupIssues];
+    }
+    if (this.#formRev !== this.#formLoaded) {
+      const req = this.#formReq;
+      this.#formLoaded = this.#formRev;
+      if (!req) {
+        await this.engine.clearForm();
+        this.form = null;
+        this.formIssues = [];
+      } else {
+        const r = JSON.parse(req.kind === 'mesh' ? await this.engine.setFormMesh(req.bytes, req.axis) : await this.engine.setFormSource(req.json)) as
+          | { ok: true; form: FormInfo }
+          | { ok: false; issues: Issue[] };
+        this.form = r.ok ? r.form : null;
+        this.formIssues = r.ok ? [] : r.issues;
+      }
     }
     if (d.name !== this.#loaded.name) {
       this.#loaded.name = d.name;
@@ -653,6 +715,13 @@ class Store {
     for (const [k, v] of Object.entries(p.values)) if (k in defs && JSON.stringify(defs[k].default) !== JSON.stringify(v)) values[k] = v;
     const clean = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined)) as T;
     const id = model.id;
+    // Forme d'un motif enregistrée dans le projet.
+    if (p.form) {
+      this.#formReq = { kind: 'source', json: JSON.stringify(p.form) };
+      this.formName = file;
+      this.formAxis = typeof p.form.axis === 'string' && p.form.axis ? p.form.axis : 'z';
+      this.#formRev++;
+    }
     this.edit((d) => {
       d.name = p.name;
       d.model = id;

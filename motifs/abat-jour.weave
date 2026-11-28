@@ -1,0 +1,103 @@
+format = "fabweave.model"
+version = 1
+
+[meta]
+name = { fr = "Abat-jour", en = "Lampshade" }
+category = { fr = "Motifs", en = "Patterns" }
+description = { fr = "Habille une forme d'une dentelle ajourée pour la lumière : des arches qui ne touchent la rangée du dessous qu'à leur pied, décalées d'une demi-arche à chaque tour. La paroi laisse passer la lumière ; elle ne tient pas l'eau.", en = "Dresses a form in an open lace for light: arches that touch the row below only at their feet, shifted by half an arch each turn. The wall lets light through; it does not hold water." }
+author = "FabWeave"
+tags = ["motif", "abat-jour", "dentelle", "ajouré"]
+license = "GPL-3.0-or-later"
+recommended_nozzle = [0.4, 0.6]
+motif = true
+
+[params.arches]
+type = "int"
+label = { fr = "Arches/tour", en = "Arches/turn" }
+default = 16
+min = 6
+max = 60
+
+[params.arch_height]
+type = "float"
+label = { fr = "Haut. arche", en = "Arch height" }
+unit = "mm"
+help = { fr = "Hauteur des arches le long de la paroi : la spirale monte d'autant par tour.", en = "Arch height along the wall: the spiral rises by as much per turn." }
+default = 3
+min = 0.6
+max = 8
+step = 0.1
+
+[params.speed]
+type = "float"
+label = { fr = "Vitesse", en = "Speed" }
+unit = "mm/s"
+advanced = true
+default = 10
+min = 3
+max = 40
+step = 1
+
+[params.width]
+type = "float"
+label = { fr = "Largeur", en = "Width" }
+unit = "×"
+help = { fr = "Largeur du boudin, en diamètres de buse.", en = "Bead width, in nozzle diameters." }
+advanced = true
+default = 1.8
+min = 1.2
+max = 3
+step = 0.1
+
+[params.bottom]
+type = "bool"
+label = { fr = "Fond", en = "Bottom" }
+help = { fr = "Fond plein d'une couche, en anneaux, au contour de la forme.", en = "One solid ring layer at the form's outline." }
+default = true
+---
+// Abat-jour : arches de hauteur `arch_height` le long de la paroi, décalées
+// d'une demi-arche à chaque tour ; leurs pieds se posent sur les crêtes du
+// tour du dessous. Lentement, ventilateur à fond, pour que les fils figent.
+
+let w = printer.nozzle_diameter * params.width;
+let h = printer.layer_height;
+let fh = printer.first_layer_height;
+let fw = printer.nozzle_diameter * 1.125;
+
+let path = new_path();
+let z0 = fh;
+if params.bottom {
+    let edge = form.contour(fh, 360);
+    for ring in edge.fill_rings(fw, w / 2 + fw * 0.35) {
+        path.travel_to(ring);
+        path.print_points(ring, fw, fh);
+    }
+    z0 = fh + h;
+}
+// La spirale monte d'une hauteur de couche par tour le long de la paroi
+// (et non en Z) : sur une paroi penchée, les tours restent jointifs.
+let s0 = form.length_at(z0);
+let s1 = form.length_at(form.height - h / 2);
+let a = max(params.arch_height, h * 2);
+let per_turn = params.arches * 16;
+let turns = floor((s1 - s0 - a) / a).to_int();
+if turns < 1 {
+    fail(#{ fr: "Forme trop basse pour des arches de cette hauteur.", en: "Form too low for arches this high." });
+}
+let first = form.at(0.0, z0, 0.0);
+path.travel_to(first[0], first[1], first[2]);
+path.set_fan(100);
+path.set_speed(params.speed);
+path.note(#{ fr: "Départ des arches", en: "Arches start" });
+for i in 1..=turns * per_turn {
+    let t = i / per_turn.to_float();
+    let u = t - floor(t);
+    // n + ½ arches par tour : le demi-décalage d'un tour à l'autre, sans saut.
+    let ph = t * (params.arches + 0.5);
+    let arch = sin(PI * (ph - floor(ph)));
+    let g = min(1.0, t);
+    let z = form.z_at_length(s0 + t * a + a * g * arch);
+    let p = form.at(u, z, 0.0);
+    path.print_to(p[0], p[1], p[2], w, h);
+}
+path

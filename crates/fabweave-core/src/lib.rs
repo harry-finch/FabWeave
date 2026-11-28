@@ -13,6 +13,7 @@ pub mod curve;
 pub mod drawing;
 pub mod effects;
 pub mod fill;
+pub mod form;
 pub mod format;
 pub mod gcode;
 pub mod guard;

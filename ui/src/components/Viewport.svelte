@@ -43,10 +43,13 @@
     frame,
     printer,
     fitKey,
+    ghost = null,
   }: {
     frame: FrameData | null;
     printer: PrinterProfile | null;
     fitKey: string;
+    /** Aperçu du volume habillé (R-012) : contours (x, y, z à la suite), `n` points chacun. */
+    ghost?: { rings: number[]; n: number } | null;
   } = $props();
 
   let host: HTMLDivElement;
@@ -125,6 +128,11 @@
   const outsideMat = new THREE.LineBasicMaterial();
   const outsideLines = new THREE.LineSegments(new THREE.BufferGeometry(), outsideMat);
   scene.add(bed, printLines, travelLines, outsideLines);
+  // Aperçu du volume habillé par un motif : contours en traits fins, posés
+  // sur l'encombrement du parcours.
+  const ghostMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.55 });
+  const ghostLines = new THREE.LineSegments(new THREE.BufferGeometry(), ghostMat);
+  scene.add(ghostLines);
 
   // Avancement (VIEW-08) : point courant `last` (n − 1 : tout), temps cumulé
   // jusqu'à chaque point, points d'arrivée de chaque famille dans l'ordre (pour
@@ -212,6 +220,7 @@
     scene.background = colors['view-bg'];
     bedFill.color = colors['view-bed'];
     bedEdge.color = colors['view-bed-edge'];
+    ghostMat.color = colors['view-bed-edge'];
     grid.color = colors['view-grid'];
     exclude.color = colors['view-bed-exclude'];
     travelMat.color = colors['path-travel'];
@@ -746,6 +755,29 @@
 
   $effect(() => {
     buildBed(printer);
+    render();
+  });
+
+  $effect(() => {
+    const g = ghost;
+    const b = frame?.report?.stats?.bounds;
+    ghostLines.visible = !!g;
+    if (g) {
+      const seg: number[] = [];
+      const rings = g.rings.length / 3 / g.n;
+      for (let k = 0; k < rings; k++) {
+        for (let i = 0; i + 1 < g.n; i++) {
+          const a = 3 * (k * g.n + i);
+          seg.push(g.rings[a], g.rings[a + 1], g.rings[a + 2], g.rings[a + 3], g.rings[a + 4], g.rings[a + 5]);
+        }
+      }
+      ghostLines.geometry.dispose();
+      ghostLines.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
+      ghostLines.geometry.computeBoundingBox();
+      const gb = ghostLines.geometry.boundingBox!;
+      // Centre du volume sur celui du parcours (placement sur le plateau).
+      if (b) ghostLines.position.set((b.min[0] + b.max[0]) / 2 - (gb.min.x + gb.max.x) / 2, (b.min[1] + b.max[1]) / 2 - (gb.min.y + gb.max.y) / 2, b.min[2] - gb.min.z);
+    }
     render();
   });
 

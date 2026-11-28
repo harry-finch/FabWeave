@@ -53,7 +53,7 @@ La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md)
    Fenêtre À propos (version, licence, crédits) avec la figure animée du vase ondulé sous une buse.
 15. **[R-014 Serveur MCP (DESK-06)](roadmap/items/R-014-serveur-mcp-desk-06.md)** · À tester
    Commande fabweave mcp : un agent IA liste, vérifie, prévisualise (PNG) et exporte des modèles par MCP (stdio).
-16. **[R-012 v1.1 — Habiller un volume (jalon 7)](roadmap/items/R-012-v1-1-habiller-un-volume-jalon-7.md)** · Spécifiée · jalon v1.1
+16. **[R-012 v1.1 — Habiller un volume (jalon 7)](roadmap/items/R-012-v1-1-habiller-un-volume-jalon-7.md)** · À tester · jalon v1.1
    Importer un volume 3D (STL, 3MF) et l'habiller d'un motif du catalogue imprimé en une spirale continue.
 17. **[R-015 v2 — Atelier de formes](roadmap/items/R-015-v2-atelier-de-formes.md)** · Spécifiée · jalon v2
    Mode Atelier : éditeur de code (CodeMirror 6) et éditeur de nœuds de programmation visuelle qui écrit un .weave, calcul en direct.
@@ -90,6 +90,8 @@ La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md)
 - [ ] [A-031](roadmap/actions/A-031-reconstruire-l-application-macos-et-verifier-qu.md) Reconstruire l'application macOS et vérifier qu'elle marche toujours avec la CSP (tester, R-010)
 - [ ] [A-032](roadmap/actions/A-032-ouvrir-a-propos-et-juger-la-figure.md) Ouvrir À propos et juger la figure (tester, R-019)
 - [ ] [A-033](roadmap/actions/A-033-brancher-fabweave-mcp-dans-claude-et-faire.md) Brancher fabweave mcp dans Claude et faire produire un modèle (tester, R-014)
+- [ ] [A-034](roadmap/actions/A-034-habiller-un-volume-de-chaque-famille-et-l.md) Habiller un volume de chaque famille et l'imprimer (tester, R-012)
+- [ ] [A-035](roadmap/actions/A-035-essayer-des-stl-et-3mf-reels.md) Essayer des STL et 3MF réels (tester, R-012)
 
 ## Livré
 

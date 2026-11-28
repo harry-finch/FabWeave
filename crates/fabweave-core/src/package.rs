@@ -223,14 +223,14 @@ const MODEL_SETTINGS_RELS: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 // --- ZIP --------------------------------------------------------------------
 
 #[derive(Default)]
-struct Zip {
+pub(crate) struct Zip {
     data: Vec<u8>,
     central: Vec<u8>,
     count: u16,
 }
 
 impl Zip {
-    fn add(&mut self, name: &str, content: &[u8]) {
+    pub(crate) fn add(&mut self, name: &str, content: &[u8]) {
         let packed = miniz_oxide::deflate::compress_to_vec(content, 6);
         let crc = crc32(content);
         let offset = self.data.len() as u32;
@@ -263,7 +263,7 @@ impl Zip {
         self.count += 1;
     }
 
-    fn finish(mut self) -> Vec<u8> {
+    pub(crate) fn finish(mut self) -> Vec<u8> {
         let (offset, len) = (self.data.len() as u32, self.central.len() as u32);
         self.data.append(&mut self.central);
         self.data.extend(0x0605_4b50u32.to_le_bytes());

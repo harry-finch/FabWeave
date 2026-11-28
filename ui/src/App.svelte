@@ -25,6 +25,7 @@
   import ProfileEditor from './components/ProfileEditor.svelte';
   import ImportDialog from './components/ImportDialog.svelte';
   import AboutDialog from './components/AboutDialog.svelte';
+  import FormPanel from './components/FormPanel.svelte';
   import { store, type ExportFormat, type ProfileEntry } from './lib/store.svelte';
   import { baseName, desktop } from './lib/desktop';
   import { persist } from './lib/storage.svelte';
@@ -43,7 +44,7 @@
 
   const report = $derived(store.frame?.report ?? null);
   const stats = $derived(report?.stats ?? null);
-  const issues = $derived([...store.loadIssues, ...(report?.issues ?? [])]);
+  const issues = $derived([...store.loadIssues, ...store.formIssues, ...(report?.issues ?? [])]);
   const alerts = $derived(toAlerts(issues, store.model));
   const blocked = $derived(issues.some((i) => i.severity === 'error'));
   // Pas d'export pendant un chargement ou un calcul : on exporte ce qu'on voit (AUD-008).
@@ -65,7 +66,9 @@
   let profileInput = $state<HTMLInputElement>();
   const PROFILE_FILE = /\.(toml|ini|json)$/i;
   /** G-code et paquet Bambu Lab : le projet embarqué rouvre la préparation. */
-  const EXPORT_FILE = /\.(gcode|3mf)$/i;
+  const EXPORT_FILE = /\.(gcode|gcode\.3mf)$/i;
+  /** Volume à habiller par un motif (R-012) : STL, ou 3MF qui n'est pas un paquet G-code. */
+  const FORM_FILE = /\.(stl|3mf)$/i;
   /** Le projet est à la fin du G-code : inutile de lire un gros fichier en entier. */
   const GCODE_TAIL = 8 * 1024 * 1024;
 
@@ -85,17 +88,28 @@
     const projects: File[] = [];
     const profiles: File[] = [];
     const libraries: File[] = [];
+    const volumes: File[] = [];
     for (const f of list) {
       if (/\.json$/i.test(f.name) && (await isLibrary(f))) libraries.push(f);
+      else if (FORM_FILE.test(f.name) && !/\.gcode\.3mf$/i.test(f.name)) volumes.push(f);
       else if (EXPORT_FILE.test(f.name) || (/\.json$/i.test(f.name) && (await isProject(f)))) projects.push(f);
       else if (PROFILE_FILE.test(f.name)) profiles.push(f);
+    }
+    // Un volume : la forme que les motifs habillent ; un motif s'affiche s'il n'y en a pas.
+    const volume = volumes.at(-1);
+    if (volume) {
+      const info = await store.setFormFile(volume.name, new Uint8Array(await volume.arrayBuffer()));
+      if (info) {
+        ui.toast(t('form.loaded', { name: volume.name }));
+        if (!store.model?.meta.motif) store.select('model', 'motifs/ondulations');
+      } else ui.toast(`${volume.name} : ${store.formIssues[0] ? issueText(store.formIssues[0], null) : t('file.openFailed')}`);
     }
     for (const f of libraries) {
       const r = await store.importLibrary(await f.text());
       ui.toast(r.ok ? t('library.imported', { models: r.models, profiles: r.profiles, skipped: r.skipped }) : t('library.invalid', { name: f.name }));
     }
     if (!weave.length && !profiles.length && !projects.length) {
-      if (libraries.length) return;
+      if (libraries.length || volumes.length) return;
       if (list.length) ui.toast(t('catalog.notWeave'));
       return;
     }
@@ -310,7 +324,7 @@
   bind:this={fileInput}
   class="sr-only"
   type="file"
-  accept=".weave,.json,.gcode,.3mf"
+  accept=".weave,.json,.gcode,.3mf,.stl"
   multiple
   tabindex="-1"
   aria-hidden="true"
@@ -389,6 +403,11 @@
           {/if}
         {/if}
       </Section>
+      {#if store.model?.meta.motif || store.form}
+        <Section id="form" title={t('form.section_title')}>
+          <FormPanel onopen={() => void open()} />
+        </Section>
+      {/if}
       {#if store.model}
         <Section id="params" title={t('model.params')} step={2}>
           {#snippet actions()}
@@ -410,7 +429,7 @@
     </aside>
 
     <main class="workspace">
-      <Viewport bind:this={viewport} frame={store.frame} printer={store.printer} fitKey={store.modelId} />
+      <Viewport bind:this={viewport} frame={store.frame} printer={store.printer} fitKey={store.modelId} ghost={store.model?.meta.motif && store.form ? { rings: store.form.rings, n: store.form.ring_points } : null} />
     </main>
 
     <aside class="panel right">

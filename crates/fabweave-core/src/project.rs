@@ -20,7 +20,8 @@ use crate::issue::Issue;
 use crate::setup::Setup;
 
 pub const FORMAT: &str = "fabweave.project";
-pub const VERSION: u32 = 1;
+/// Version 2 : forme d'un motif (`form`, R-012) ; la version 1 se lit telle quelle.
+pub const VERSION: u32 = 2;
 
 /// Bornes du bloc embarqué dans le G-code.
 const BEGIN: &str = "; fabweave.project begin";
@@ -48,6 +49,9 @@ pub struct Project {
     pub filament: String,
     #[serde(default)]
     pub setup: Setup,
+    /// Forme habillée par un motif (R-012), absente sinon.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub form: Option<crate::form::FormSource>,
 }
 
 impl Project {
@@ -68,6 +72,7 @@ impl Project {
             printer: printer.into(),
             filament: filament.into(),
             setup: setup.clone(),
+            form: None,
         }
     }
 
@@ -193,7 +198,10 @@ mod tests {
     fn json_round_trips() {
         let p = sample();
         let text = p.to_json();
-        assert!(text.starts_with("{\n  \"format\": \"fabweave.project\",\n  \"version\": 1,"));
+        assert!(text.starts_with("{\n  \"format\": \"fabweave.project\",\n  \"version\": 2,"));
+        // Un projet de version 1 (sans forme) se lit tel quel.
+        let v1 = text.replacen("\"version\": 2", "\"version\": 1", 1);
+        assert_eq!(Project::parse(&v1).unwrap().form, None);
         assert_eq!(Project::parse(&text).unwrap(), p);
         assert_eq!(Project::read(text.as_bytes()).unwrap(), p);
     }

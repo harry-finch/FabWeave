@@ -14,7 +14,51 @@ fn median(mut v: Vec<f64>) -> f64 {
     v[v.len() / 2]
 }
 
+/// Lecture et tranchage d'un volume de 200 000 triangles (R-012) : cylindre
+/// ondulé de 500 côtés sur 200 étages, en STL binaire.
+fn form_slicing() {
+    use std::f64::consts::TAU;
+    let (n, rings, h) = (500usize, 200usize, 120.0);
+    let p = |i: usize, k: usize| {
+        let t = k as f64 / rings as f64;
+        let a = TAU * (i % n) as f64 / n as f64;
+        let r = 35.0 + 6.0 * (t * TAU).sin() + 1.5 * (a * 7.0 + t * 3.0).sin();
+        [r * a.cos(), r * a.sin(), h * t]
+    };
+    let mut b = vec![0u8; 80];
+    let count = 2 * n * rings;
+    b.extend((count as u32).to_le_bytes());
+    for k in 0..rings {
+        for i in 0..n {
+            for t in [
+                [p(i, k), p(i + 1, k), p(i + 1, k + 1)],
+                [p(i, k), p(i + 1, k + 1), p(i, k + 1)],
+            ] {
+                b.extend([0u8; 12]);
+                for v in t {
+                    for c in v {
+                        b.extend((c as f32).to_le_bytes());
+                    }
+                }
+                b.extend([0u8; 2]);
+            }
+        }
+    }
+    let t0 = std::time::Instant::now();
+    let tris = fabweave_core::form::parse_mesh(&b).unwrap();
+    let f = fabweave_core::form::Form::from_triangles(&tris).unwrap();
+    println!(
+        "Volume de {} triangles lu et tranché en {:.0} ms (hauteur {:.1} mm)",
+        count,
+        t0.elapsed().as_secs_f64() * 1000.0,
+        f.height
+    );
+}
+
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("form") {
+        return form_slicing();
+    }
     let repeats: usize = std::env::args()
         .nth(1)
         .and_then(|s| s.parse().ok())

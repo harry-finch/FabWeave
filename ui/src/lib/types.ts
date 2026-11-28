@@ -49,6 +49,8 @@ export interface ModelMeta {
   recommended_adhesion?: 'none' | 'brim' | 'raft';
   /** Modèle d'étalonnage (réglages d'essai, ADR-0007). */
   calibration?: boolean;
+  /** Motif (R-012) : habille une forme importée ou paramétrique. */
+  motif?: boolean;
 }
 
 export interface ModelInfo {
@@ -225,6 +227,28 @@ export interface Setup {
   adhesion: Adhesion;
 }
 
+/** Forme chargée pour un motif (R-012) : mesures et contours de l'aperçu. */
+export interface FormInfo {
+  kind: 'mesh' | 'param';
+  /** Lecture et tranchage d'un volume (ms, dans le moteur). */
+  ms?: number;
+  height: number;
+  size: [number, number];
+  max_overhang: number;
+  rings: number[];
+  ring_points: number;
+}
+
+/** Forme paramétrique (`fabweave_core::form::ParamForm`). */
+export interface ParamForm {
+  profile: [number, number][];
+  smooth?: boolean;
+  section: string;
+  sides: number;
+  depth: number;
+  twist: number;
+}
+
 /** Projet (`fabweave_core::project::Project`) : modèle et profils recopiés. */
 export interface Project {
   format: string;
@@ -239,6 +263,8 @@ export interface Project {
   filament: string;
   /** Préparation ; les champs absents valent `null`. */
   setup: Setup;
+  /** Forme d'un motif (`FormSource` : `{ type: 'mesh', data, axis }` ou `{ type: 'param', … }`). */
+  form?: { type: string; [k: string]: unknown };
 }
 
 /** Buse montée et ce qu'elle change (profils effectifs). */
