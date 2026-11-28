@@ -211,9 +211,9 @@ Essai du 29/10/2026 sur la branche `essai/habillage` ; jalon v1.1 ([ROADMAP.md](
 
 | Id | Fonction | Jalon | État |
 | --- | --- | --- | --- |
-| PLAY-01 | Éditeur de code intégré, évaluation en direct, erreurs en ligne | v2 | prévu |
-| PLAY-02 | Complétion de l'API et aide intégrée | v2 | prévu |
-| PLAY-03 | Éditeur d'équations ou de nœuds | v2 | à décider |
+| PLAY-01 | Atelier : éditeur de code (CodeMirror 6, TOML puis Rhai), brouillon calculé à chaque modification et mémorisé sur le poste, erreurs du moteur soulignées à leur ligne, « Enregistrer » dans Mes modèles, export `.weave` | v2 | fait |
+| PLAY-02 | Complétion des fonctions de l'API, des variables de `printer` et des paramètres déclarés | v2 | fait |
+| PLAY-03 | Éditeur de nœuds (programmation visuelle : paramètres, calcul, logique, boucles, points, transformations, formes natives, effets, remplissages, actions) qui écrit un `.weave` lisible ; graphe rangé dans le modèle (`# fabweave.graph`) et rouvert seulement s'il réécrit le texte à l'identique | v2 | fait |
 | PLAY-04 | Tracés importés (SVG → parcours), texte | v2 | à décider |
 
 ---

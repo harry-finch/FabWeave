@@ -53,6 +53,22 @@ import type {
 const DOC_KEY = storageKey('document.v1');
 /** Modèles ouverts par l'utilisateur (texte complet), mémorisés sur le poste. */
 const USER_KEY = storageKey('user-models.v1');
+const DRAFT_KEY = storageKey('atelier.v1');
+/** Modèle de l'atelier (R-015) : calculé en direct, hors des listes du catalogue. */
+export const DRAFT_ID = 'atelier/brouillon';
+
+/** Brouillon de l'atelier : le texte du modèle et le graphe de nœuds qui l'a écrit, s'il y en a un. */
+export interface Draft {
+  text: string;
+  /** Graphe (JSON) ; `detached` : le code a été modifié à la main depuis. */
+  graph: string | null;
+  detached: boolean;
+}
+
+function readDraft(): Draft | null {
+  const o = readObject(DRAFT_KEY);
+  return typeof o.text === 'string' ? { text: o.text, graph: typeof o.graph === 'string' ? o.graph : null, detached: o.detached === true } : null;
+}
 /** Profils de l'utilisateur (TOML), mémorisés sur le poste. */
 const PROFILES_KEY = storageKey('user-profiles.v1');
 /** Dossier de modèles surveillé et fichiers récents (bureau), par poste. */
@@ -163,8 +179,8 @@ const folderId = (path: string) =>
 
 export interface CatalogEntry {
   id: string;
-  /** Livré avec FabWeave, ouvert par l'utilisateur (« Mes modèles »), ou du dossier surveillé. */
-  source: 'builtin' | 'user' | 'folder';
+  /** Livré avec FabWeave, ouvert par l'utilisateur (« Mes modèles »), du dossier surveillé, ou brouillon de l'atelier. */
+  source: 'builtin' | 'user' | 'folder' | 'draft';
   /** Nom du fichier d'origine (modèles de l'utilisateur), chemin relatif (dossier surveillé). */
   file?: string;
   text: string;
@@ -210,6 +226,7 @@ class Store {
   #thumbRun: Promise<void> | null = null;
   #thumbAgain = false;
   #userFiles: UserFile[] = readUserFiles();
+  draft = $state<Draft | null>(readDraft());
   #userProfiles: UserProfile[] = readUserProfiles();
 
   /** Bureau : dossier de modèles surveillé, son erreur éventuelle, fichiers
@@ -245,7 +262,7 @@ class Store {
   #dirty = false;
   #saveTimer: ReturnType<typeof setTimeout> | undefined;
   /** Ce qui est chargé dans le moteur : identifiant du modèle, texte des profils. */
-  #loaded = { model: '', printer: '', filament: '', setup: '', name: '' };
+  #loaded = { model: '', modelText: '', printer: '', filament: '', setup: '', name: '' };
   /** Messages de la préparation refusée par le moteur. */
   #setupIssues: Issue[] = [];
 
@@ -327,6 +344,7 @@ class Store {
         ...MOTIF_FILES.map(async (f) => ({ ...(await read(f.id, f.text)), source: 'builtin' as const, text: f.text })),
         ...this.#userFiles.map(async (f) => ({ ...(await read(f.id, f.text)), source: 'user' as const, file: f.file, text: f.text })),
         ...folder.map(async (f) => ({ ...(await read(folderId(f.path), f.text)), source: 'folder' as const, file: f.path, text: f.text })),
+        ...(this.draft ? [read(DRAFT_ID, this.draft.text).then((r) => ({ ...r, source: 'draft' as const, text: this.draft!.text }))] : []),
       ]),
       this.#readProfiles(),
     ]);
@@ -419,7 +437,7 @@ class Store {
   restartEngine() {
     this.status = 'loading';
     this.engineError = '';
-    this.#loaded = { model: '', printer: '', filament: '', setup: '', name: '' };
+    this.#loaded = { model: '', modelText: '', printer: '', filament: '', setup: '', name: '' };
     this.#formLoaded = -1;
     this.engine.restart();
   }
@@ -428,12 +446,15 @@ class Store {
     const d = $state.snapshot(this.doc);
     const issues: Issue[] = [];
     const todo: Promise<void>[] = [];
-    if (d.model !== this.#loaded.model) {
+    // Modèle comparé aussi par son texte : le brouillon de l'atelier change sans changer d'identifiant.
+    const modelText = this.catalog.find((x) => x.id === d.model)?.text;
+    if (d.model !== this.#loaded.model || modelText !== this.#loaded.modelText) {
       todo.push(
-        this.#load<never>('model', this.catalog.find((x) => x.id === d.model)?.text).then((m) => {
+        this.#load<never>('model', modelText).then((m) => {
           this.model = m?.ok ? (m.model ?? null) : null;
           if (m && !m.ok) issues.push(...m.issues);
           this.#loaded.model = d.model;
+          this.#loaded.modelText = modelText ?? '';
         }),
       );
     }
@@ -759,7 +780,7 @@ class Store {
         const printer = this.profileText('printer', this.doc.printer) ?? '';
         const filament = this.profileText('filament', this.doc.filament) ?? '';
         for (const e of this.catalog) {
-          if (e.id in this.thumbs || !e.info) continue;
+          if (e.id in this.thumbs || !e.info || e.source === 'draft') continue;
           const pts = await this.engine.thumbnail(e.text, printer, filament);
           if (this.#thumbTheme !== theme.applied) break;
           this.thumbs = { ...this.thumbs, [e.id]: renderThumb(pts, THUMB) };
@@ -872,6 +893,23 @@ class Store {
     if (this.#loaded.model === id) this.#loaded.model = '';
     void this.loadThumbs();
     return entry;
+  }
+
+  /**
+   * Remplace le brouillon de l'atelier et l'affiche : mémorisé sur le poste,
+   * relu et recalculé. `graph` : le graphe qui a écrit le texte (null : code
+   * écrit à la main ; `undefined` : inchangé, détaché s'il y en avait un).
+   */
+  async setDraft(text: string, graph?: string | null) {
+    const prev = this.draft;
+    this.draft = graph === undefined ? { text, graph: prev?.graph ?? null, detached: !!prev?.graph } : { text, graph, detached: false };
+    write(DRAFT_KEY, this.draft);
+    const r = JSON.parse(await this.engine.read(text)) as LoadResult<never>;
+    if (this.draft.text !== text) return;
+    const entry: CatalogEntry = r.ok ? { id: DRAFT_ID, source: 'draft', text, info: r.model } : { id: DRAFT_ID, source: 'draft', text, issues: r.issues };
+    this.catalog = [...this.catalog.filter((e) => e.id !== DRAFT_ID), entry];
+    if (this.doc.model !== DRAFT_ID) this.select('model', DRAFT_ID);
+    else void this.#sync();
   }
 
   /** Retire un modèle de « Mes modèles » ; rend de quoi le remettre (`openFile`). */

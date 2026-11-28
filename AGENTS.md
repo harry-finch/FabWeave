@@ -32,7 +32,7 @@ La feuille de route est dans `roadmap/`, lue par FabBoard ; `ROADMAP.md` est sa 
 
 ## Commandes
 
-- Tests : `cargo test --workspace`, `cargo clippy --workspace --all-targets`, `cd ui && npm run check`, tests de l'interface `cd ui && npm run test:ui` (Playwright ; une fois : `npx playwright install chromium`). La CI « Contrôles » les lance à chaque push sur main.
+- Tests : `cargo test --workspace`, `cargo clippy --workspace --all-targets`, `cd ui && npm run check`, tests de l'interface `cd ui && npm run test:ui` (Playwright ; une fois : `npx playwright install chromium`), code écrit par l'éditeur de nœuds `cd ui && npm run test:nodes` (après `cargo build -p fabweave-cli`). La CI « Contrôles » les lance à chaque push sur main.
 - Moteur pour l'interface : `cd ui && npm run wasm` (wasm-pack, sortie dans `ui/src/wasm/`, hors Git).
 - Développement : `cd ui && npm run dev` → http://localhost:5175 (relancer `npm run wasm` après une modification du moteur).
 - Mesures : `cargo run --release -p fabweave-core --example bench`, `cd ui && npm run bench`.

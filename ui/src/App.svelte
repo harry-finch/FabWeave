@@ -26,6 +26,7 @@
   import ImportDialog from './components/ImportDialog.svelte';
   import AboutDialog from './components/AboutDialog.svelte';
   import FormPanel from './components/FormPanel.svelte';
+  import Workshop from './components/Workshop.svelte';
   import { store, type ExportFormat, type ProfileEntry } from './lib/store.svelte';
   import { baseName, desktop } from './lib/desktop';
   import { persist } from './lib/storage.svelte';
@@ -41,6 +42,8 @@
 
   let viewport = $state<ReturnType<typeof Viewport>>();
   let about = $state(false);
+  /** Atelier (R-015) : remplace le panneau du modèle par l'éditeur. */
+  let workshop = $state(false);
 
   const report = $derived(store.frame?.report ?? null);
   const stats = $derived(report?.stats ?? null);
@@ -358,6 +361,8 @@
     onexportlib={exportLibrary}
     onimportlib={() => fileInput?.click()}
     onabout={() => (about = true)}
+    {workshop}
+    onworkshop={() => (workshop = !workshop)}
   />
   {#if store.status === 'failed'}
     <div class="banner" role="alert">
@@ -371,7 +376,12 @@
       <button class="btn" type="button" onclick={exportLibrary}>{t('library.export')}</button>
     </div>
   {/if}
-  <div class="main">
+  <div class="main" class:workshop>
+    {#if workshop}
+      <aside class="panel left wide" aria-label={t('workshop.title')}>
+        <Workshop />
+      </aside>
+    {:else}
     <aside class="panel left">
       <Section id="model" title={t('model.section')} step={1}>
         {#if store.catalog.length === 0 && store.status === 'ready'}
@@ -427,6 +437,7 @@
         </Section>
       {/if}
     </aside>
+    {/if}
 
     <main class="workspace">
       <Viewport bind:this={viewport} frame={store.frame} printer={store.printer} fitKey={store.modelId} ghost={store.model?.meta.motif && store.form ? { rings: store.form.rings, n: store.form.ring_points } : null} />
@@ -601,6 +612,14 @@
     .main {
       grid-template-columns: 264px minmax(0, 1fr) 264px;
     }
+  }
+
+  .main.workshop {
+    grid-template-columns: minmax(460px, 46%) minmax(0, 1fr) 296px;
+  }
+
+  .wide {
+    overflow: hidden;
   }
 
   .panel {

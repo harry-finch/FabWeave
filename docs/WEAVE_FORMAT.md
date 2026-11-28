@@ -22,6 +22,7 @@ path                           ← le script se termine par le parcours
 
 - L'en-tête est en [TOML](https://toml.io). Il est lu **strictement** : un champ inconnu (faute de frappe comme `defualt`) est une erreur, avec la ligne et la colonne.
 - La première ligne composée uniquement de `---` sépare l'en-tête du script. Une ligne `---` en tout début de fichier (style *frontmatter*) est acceptée et ignorée.
+- Un modèle écrit par l'éditeur de nœuds de l'atelier commence par un commentaire `# fabweave.graph <base64>` : le graphe, pour le rouvrir en nœuds. Le moteur l'ignore (commentaire TOML) ; l'atelier ne rouvre le graphe que s'il réécrit le fichier à l'identique, sinon le modèle s'ouvre en code.
 - Encodage UTF-8. Les textes affichés peuvent être donnés dans une langue (`"Rayon"`) ou par langue (`{ fr = "Rayon", en = "Radius" }`) ; le français est la référence.
 
 ### Exemple minimal complet

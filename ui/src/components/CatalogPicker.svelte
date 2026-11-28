@@ -66,6 +66,8 @@
     if (mine.length) list.push([t('catalog.mine'), mine]);
     const folder = store.catalog.filter((e) => e.source === 'folder' && matches(e, q));
     if (folder.length && store.folder) list.push([t('catalog.folder', { name: baseName(store.folder) }), folder]);
+    const draft = store.catalog.filter((e) => e.source === 'draft' && matches(e, q));
+    if (draft.length) list.push([t('workshop.title'), draft]);
     return list;
   });
   const empty = $derived(groups.length === 0);

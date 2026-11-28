@@ -4,7 +4,7 @@
   // l'unique action principale de l'application : Exporter le G-code — un
   // bouton, ou un menu d'une ligne par format quand l'imprimante en propose
   // plusieurs (Bambu Lab).
-  import { ChevronDown, CircleHelp, Clock, Info, Download, FileArchive, FileCode, FilePlus, FileText, Folder, FolderOpen, FolderX, Monitor, Moon, Save, Sun } from '@lucide/svelte';
+  import { ChevronDown, CircleHelp, Clock, Info, Download, FileArchive, FileCode, FilePlus, FileText, Folder, FolderOpen, FolderX, Monitor, Moon, Save, Sun, Workflow } from '@lucide/svelte';
   import { baseName } from '../lib/desktop';
   import type { Recent } from '../lib/store.svelte';
   import Popover from './Popover.svelte';
@@ -34,6 +34,8 @@
     onexportlib,
     onimportlib,
     onabout,
+    workshop = false,
+    onworkshop,
   }: {
     onexport: (format: Format['id']) => void;
     canExport?: boolean;
@@ -56,6 +58,9 @@
     onexportlib: () => void;
     onimportlib: () => void;
     onabout: () => void;
+    /** Atelier (R-015) ouvert, et son bouton. */
+    workshop?: boolean;
+    onworkshop?: () => void;
   } = $props();
 
   // Texte en cours de saisie : l'encart suit sa longueur (voir `.sizer`).
@@ -140,6 +145,11 @@
   </div>
 
   <div class="right">
+    {#if onworkshop}
+      <button class="btn" class:on={workshop} type="button" aria-pressed={workshop} use:tip={workshop ? t('workshop.close') : t('workshop.openHint')} onclick={onworkshop}>
+        <Workflow size={14} />{t('workshop.open')}
+      </button>
+    {/if}
     <div class="units" role="radiogroup" aria-label={t('app.units')}>
       {#each [['mm', 'mm'], ['in', t('app.inches')]] as [id, label] (id)}
         <button type="button" role="radio" aria-checked={ui.units === id} class:on={ui.units === id} onclick={() => (ui.units = id as 'mm' | 'in')}>{label}</button>

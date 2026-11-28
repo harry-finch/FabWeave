@@ -2,7 +2,7 @@
 id: R-015
 titre: "v2 — Atelier de formes"
 resume: "Mode Atelier : éditeur de code (CodeMirror 6) et éditeur de nœuds de programmation visuelle qui écrit un .weave, calcul en direct."
-statut: specifiee
+statut: a-tester
 jalon: v2
 cree: 2026-10-24
 maj: 2026-11-28

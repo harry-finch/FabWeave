@@ -60,6 +60,13 @@ jobs:
         run: npm run check
         working-directory: ui
 
+      # Code écrit par l'éditeur de nœuds (R-015), vérifié par `fabweave check`.
+      - name: Tests de l'éditeur de nœuds
+        run: |
+          cargo build -p fabweave-cli
+          npm run test:nodes
+        working-directory: ui
+
       # Tests de l'interface (R-010) : Chromium sans fenêtre, serveur de
       # développement lancé par Playwright.
       - name: Navigateur des tests

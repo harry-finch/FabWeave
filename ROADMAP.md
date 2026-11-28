@@ -55,7 +55,7 @@ La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md)
    Commande fabweave mcp : un agent IA liste, vérifie, prévisualise (PNG) et exporte des modèles par MCP (stdio).
 16. **[R-012 v1.1 — Habiller un volume (jalon 7)](roadmap/items/R-012-v1-1-habiller-un-volume-jalon-7.md)** · À tester · jalon v1.1
    Importer un volume 3D (STL, 3MF) et l'habiller d'un motif du catalogue imprimé en une spirale continue.
-17. **[R-015 v2 — Atelier de formes](roadmap/items/R-015-v2-atelier-de-formes.md)** · Spécifiée · jalon v2
+17. **[R-015 v2 — Atelier de formes](roadmap/items/R-015-v2-atelier-de-formes.md)** · À tester · jalon v2
    Mode Atelier : éditeur de code (CodeMirror 6) et éditeur de nœuds de programmation visuelle qui écrit un .weave, calcul en direct.
 18. **[R-011 v1.0 — Publication](roadmap/items/R-011-v1-0-publication.md)** · Spécifiée · jalon v1.0
    Documentation utilisateur FR / EN, installeurs non signés des trois systèmes publiés ensemble à chaque version, fiches de validation des modèles imprimés.
@@ -92,6 +92,8 @@ La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md)
 - [ ] [A-033](roadmap/actions/A-033-brancher-fabweave-mcp-dans-claude-et-faire.md) Brancher fabweave mcp dans Claude et faire produire un modèle (tester, R-014)
 - [ ] [A-034](roadmap/actions/A-034-habiller-un-volume-de-chaque-famille-et-l.md) Habiller un volume de chaque famille et l'imprimer (tester, R-012)
 - [ ] [A-035](roadmap/actions/A-035-essayer-des-stl-et-3mf-reels.md) Essayer des STL et 3MF réels (tester, R-012)
+- [ ] [A-036](roadmap/actions/A-036-composer-une-forme-dans-l-editeur-de-noeuds-et-l.md) Composer une forme dans l'éditeur de nœuds et l'imprimer (tester, R-015)
+- [ ] [A-037](roadmap/actions/A-037-modifier-un-modele-du-catalogue-en-code-et-l.md) Modifier un modèle du catalogue en code et l'enregistrer dans Mes modèles (tester, R-015)
 
 ## Livré
 
