@@ -19,7 +19,7 @@ Ce que FabWeave apporte par rapport à FullControl (site et bibliothèque Python
 
 La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md) (chaque fonction y a son identifiant et son jalon). Les points d'arrêt **⏸** sont les moments où le travail s'interrompt pour une validation par l'utilisateur.
 
-**Avancement : 4 livrés sur 23** (17 %)
+**Avancement : 4 livrés sur 22** (18 %)
 
 ## Restant à faire
 
@@ -27,7 +27,7 @@ La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md)
    Chaque machine du fablab a un profil fiable, et l'utilisateur peut créer le sien.
 2. **[R-006 v0.5 — Sécurité et qualité du parcours (jalon 5)](roadmap/items/R-006-v0-5-securite-et-qualite-du-parcours-jalon-5.md)** · À tester · jalon v0.5
    Garde-buse, qualité des segments et contrôles du parcours, avec la gravité de l'ADR-0008 à valider.
-3. **[R-007 v0.6 — Bureau et projets (jalon 6)](roadmap/items/R-007-v0-6-bureau-et-projets-jalon-6.md)** · En cours · jalon v0.6
+3. **[R-007 v0.6 — Bureau et projets (jalon 6)](roadmap/items/R-007-v0-6-bureau-et-projets-jalon-6.md)** · À tester · jalon v0.6
    Application de bureau Tauri 2 avec dossier de modèles surveillé, projet .fabweave.json et CLI complète.
 4. **[R-020 Paramètre courbe : silhouette dessinée](roadmap/items/R-020-parametre-courbe-silhouette-dessinee.md)** · À tester · jalon v0.7
    Nouveau type de paramètre .weave : une silhouette modifiable en tirant des points, avec une galerie de silhouettes prêtes.
@@ -45,22 +45,20 @@ La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md)
    Publier une bêta avec l'application macOS pour tester et valider tout ce qui reste ouvert (v0.3, v0.4, v0.5).
 11. **[R-009 Audit technique, lot 2](roadmap/items/R-009-audit-technique-lot-2.md)** · À tester
    Budgets de calcul avant allocation, CI à chaque push, sauvegardes locales jamais perdues en silence, identifiants des modèles personnels sans collision, export CLI atomique.
-12. **[R-010 Audit technique, lot 3](roadmap/items/R-010-audit-technique-lot-3.md)** · Idée
-   Moteur relançable, CSP, tests de l'interface, notarisation.
-13. **[R-011 v1.0 — Publication](roadmap/items/R-011-v1-0-publication.md)** · Idée · jalon v1.0
-   Installeurs signés, version web statique, documentation utilisateur FR / EN et catalogue d'au moins 15 modèles imprimés au fablab.
-14. **[R-012 v1.1 — Habiller un volume (jalon 7)](roadmap/items/R-012-v1-1-habiller-un-volume-jalon-7.md)** · Spécifiée · jalon v1.1
+12. **[R-026 Demander où enregistrer le G-code produit](roadmap/items/R-026-demander-ou-enregistrer-le-gcode-produit.md)** · Spécifiée · jalon v1.0
+   À chaque export, le G-code demande où l'enregistrer (dialogue natif au bureau, sélecteur du navigateur quand il existe), dans le dernier dossier utilisé.
+13. **[R-010 Audit technique, lot 3](roadmap/items/R-010-audit-technique-lot-3.md)** · Spécifiée
+   Moteur relançable après une panne, aperçu et export liés à la même révision, tests de l'interface (Playwright) dans la CI, CSP.
+14. **[R-019 Afficher la figure de FabWeave dans l’application](roadmap/items/R-019-afficher-la-figure-de-fabweave-dans-l.md)** · Spécifiée
+   Fenêtre À propos (version, licence, crédits) avec la figure animée du vase ondulé sous une buse.
+15. **[R-014 Serveur MCP (DESK-06)](roadmap/items/R-014-serveur-mcp-desk-06.md)** · Spécifiée
+   Commande fabweave mcp : un agent IA liste, vérifie, prévisualise (PNG) et exporte des modèles par MCP (stdio).
+16. **[R-012 v1.1 — Habiller un volume (jalon 7)](roadmap/items/R-012-v1-1-habiller-un-volume-jalon-7.md)** · Spécifiée · jalon v1.1
    Importer un volume 3D (STL, 3MF) et l'habiller d'un motif du catalogue imprimé en une spirale continue.
-15. **[R-013 Envoi à l'imprimante (DESK-05)](roadmap/items/R-013-envoi-a-l-imprimante-desk-05.md)** · Idée
-   Envoi du G-code à l'imprimante (PrusaLink, OctoPrint, Moonraker), optionnel, après la v1.0.
-16. **[R-014 Serveur MCP (DESK-06)](roadmap/items/R-014-serveur-mcp-desk-06.md)** · Idée
-   Serveur MCP (stdio) pour qu'un agent IA crée, vérifie, prévisualise et exporte un modèle, après la v1.0.
-17. **[R-015 v2 — Atelier de formes](roadmap/items/R-015-v2-atelier-de-formes.md)** · Idée · jalon v2
-   Espace pour jouer et prototyper de nouvelles formes sur le format .weave, avec éditeur de code intégré.
-18. **[R-019 Afficher la figure de FabWeave dans l’application](roadmap/items/R-019-afficher-la-figure-de-fabweave-dans-l.md)** · Idée
-   Étudier l’usage du vase ondulé sous une buse dans un état vide, au premier lancement ou dans À propos, puis choisir l’emplacement avec l’utilisateur.
-19. **[R-026 Demander où enregistrer le gcode produit](roadmap/items/R-026-demander-ou-enregistrer-le-gcode-produit.md)** · Idée · jalon v1.0
-   Demander où enregistrer le gcode produit
+17. **[R-015 v2 — Atelier de formes](roadmap/items/R-015-v2-atelier-de-formes.md)** · Spécifiée · jalon v2
+   Mode Atelier : éditeur de code (CodeMirror 6) et éditeur de nœuds de programmation visuelle qui écrit un .weave, calcul en direct.
+18. **[R-011 v1.0 — Publication](roadmap/items/R-011-v1-0-publication.md)** · Spécifiée · jalon v1.0
+   Documentation utilisateur FR / EN, installeurs non signés des trois systèmes publiés ensemble à chaque version, fiches de validation des modèles imprimés.
 
 ## Actions à faire
 
@@ -113,6 +111,8 @@ La source fonctionnelle est l'inventaire de [docs/FEATURES.md](docs/FEATURES.md)
 
 ## Écarté
 
+- [R-013 Envoi à l'imprimante (DESK-05)](roadmap/items/R-013-envoi-a-l-imprimante-desk-05.md)
+  Envoi du G-code à l'imprimante (PrusaLink, OctoPrint, Moonraker), optionnel, après la v1.0.
 - [R-016 Découpage de modèles STL et supports automatiques](roadmap/items/R-016-decoupage-de-modeles-stl-et-supports.md)
   Hors périmètre : c'est le métier de PrusaSlicer, Orca, Cura.
 - [R-017 Comptes, nuage, place de marché](roadmap/items/R-017-comptes-nuage-place-de-marche.md)
