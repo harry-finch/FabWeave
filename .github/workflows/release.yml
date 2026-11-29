@@ -58,7 +58,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          # macos-14 n'est plus fourni par GitHub (29/11/2026).
+          - os: macos-15
             bundles: dmg
             files: crates/fabweave-desktop/target/release/bundle/dmg/*.dmg
           # Le MSI refuse une version « 1.0.0-rc.1 » : seul l'installeur NSIS est produit.
